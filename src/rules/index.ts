@@ -1,0 +1,51 @@
+import indentUnindent from './indent-unindent.ts'
+import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
+import noRestrictedBindings from './no-restricted-bindings.ts'
+import objectCurlyNewline from './object-curly-newline.ts'
+import paddingLineBetweenStatements from './padding-line-between-statements.ts'
+import preferNewlineAfterFileHeader from './prefer-newline-after-file-header.ts'
+import preferObjectMethodSyntax from './prefer-object-method-syntax.ts'
+import requireTopLevelJsdoc from './require-top-level-jsdoc.ts'
+import returnObjectMultiline from './return-object-multiline.ts'
+
+/**
+ * Public rules shared by both linters.
+ */
+export const rules = {
+  /**
+   * Aligns tagged templates whose tags strip common indentation.
+   */
+  'indent-unindent': indentUnindent,
+  /**
+   * Reports explicit `void` and `Promise<void>` on function implementations.
+   */
+  'no-explicit-void-return-type': noExplicitVoidReturnType,
+  /**
+   * Restricts the names of value bindings by lexical scope.
+   */
+  'no-restricted-bindings': noRestrictedBindings,
+  /**
+   * Controls line breaks inside braces, including named imports and exports.
+   */
+  'object-curly-newline': objectCurlyNewline,
+  /**
+   * Requires or disallows blank lines between matching pairs of statements.
+   */
+  'padding-line-between-statements': paddingLineBetweenStatements,
+  /**
+   * Separates a tagged file header from the next comment or statement.
+   */
+  'prefer-newline-after-file-header': preferNewlineAfterFileHeader,
+  /**
+   * Prefers method syntax for inline functions in object literals.
+   */
+  'prefer-object-method-syntax': preferObjectMethodSyntax,
+  /**
+   * Requires multiline JSDoc on top-level declarations.
+   */
+  'require-top-level-jsdoc': requireTopLevelJsdoc,
+  /**
+   * Splits directly returned objects across lines, one property per line.
+   */
+  'return-object-multiline': returnObjectMultiline,
+}

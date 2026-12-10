@@ -1,0 +1,167 @@
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import parserTypeScript from '@typescript-eslint/parser'
+import { Linter } from 'eslint'
+import { expect, it } from 'vitest'
+import parserVue from 'vue-eslint-parser'
+
+const entry = new URL('../../dist/index.js', import.meta.url)
+const oxlint = fileURLToPath(
+  new URL('../../node_modules/oxlint/bin/oxlint', import.meta.url),
+)
+const { default: plugin }: typeof import('../../src') = await import(entry.href)
+
+const baseRules = {
+  'ntnyq/indent-unindent': 'error',
+  'ntnyq/no-explicit-void-return-type': 'error',
+  'ntnyq/no-restricted-bindings': [
+    'error',
+    { restrictions: [{ names: ['error'], scope: 'all' }] },
+  ],
+  'ntnyq/object-curly-newline': 'error',
+  'ntnyq/padding-line-between-statements': [
+    'error',
+    { blankLine: 'always', prev: ['const', 'block-like'], next: '*' },
+  ],
+  'ntnyq/prefer-newline-after-file-header': 'error',
+  'ntnyq/prefer-object-method-syntax': ['error', { fix: true }],
+  'ntnyq/return-object-multiline': 'error',
+} satisfies Linter.RulesRecord
+
+it.each([
+  {
+    filename: 'client.ts',
+    rules: {
+      'ntnyq/prefer-newline-after-file-header': 'error',
+      'ntnyq/require-top-level-jsdoc': 'error',
+    } satisfies Linter.RulesRecord,
+    code: '/** @file API */\n/** Client. */ @sealed\nexport class Client {}\nconst timeout = 5000',
+    output:
+      '/** @file API */\n\n/**\n * Client.\n */\n@sealed\nexport class Client {}\nconst timeout = 5000',
+    remaining: ['Top-level declarations must have a JSDoc comment.'],
+  },
+  {
+    filename: 'directive.ts',
+    rules: {
+      'ntnyq/object-curly-newline': ['error', 'always'],
+      'ntnyq/return-object-multiline': 'error',
+    } satisfies Linter.RulesRecord,
+    code: '// @ts-expect-error\nexport const value = () => ({ field: unknownField })\n',
+    output:
+      '// @ts-expect-error\nexport const value = () => ({ field: unknownField })\n',
+    remaining: [
+      'Returned objects must use multiline formatting with each property on a separate line.',
+      'Expected a line break after this opening brace.',
+      'Expected a line break before this closing brace.',
+    ],
+  },
+  {
+    filename: 'opening-break.ts',
+    code: 'const f = () => ({\nx: 1})',
+    output: 'const f = () => ({\nx: 1\n})',
+    overlap: 'Unexpected line break after this opening brace.',
+    remaining: [],
+  },
+  {
+    filename: 'closing-break.ts',
+    code: 'const f = () => ({x: 1\n})',
+    output: 'const f = () => ({\nx: 1\n})',
+    overlap: 'Unexpected line break before this closing brace.',
+    remaining: [],
+  },
+  {
+    filename: 'options.ts',
+    code: "createEditorCore({ markdown: '# 草稿' })\nconst {\n  title}: { title: string } = options",
+    output:
+      "createEditorCore({ markdown: '# 草稿' })\nconst {title}: { title: string } = options",
+    remaining: [],
+  },
+  {
+    filename: 'api.ts',
+    code: '/** @file API */\nconst text = unindent`hello`\nfunction clean(): void {}\nconst api = { clean: () => {} }\nfunction get() { return { text, api } }',
+    output:
+      '/** @file API */\n\nconst text = unindent`\n  hello\n`\n\nfunction clean() {}\n\nconst api = { clean() {} }\n\nfunction get() { return {\ntext,\napi\n} }',
+    remaining: [],
+  },
+  {
+    // Oxlint 1.97's RuleTester throws when looking up diagnostics inside TSModuleBlock.
+    filename: 'namespace.ts',
+    code: 'namespace Api { const error = 1\nif (error) {}\nrun(error) }',
+    output: 'namespace Api { const error = 1\n\nif (error) {}\n\nrun(error) }',
+    remaining: [
+      "Binding 'error' is not allowed in the nested scope of script.",
+    ],
+  },
+  {
+    filename: 'qualified-namespace.ts',
+    code: 'namespace Api { export namespace error.sub {} }',
+    output: 'namespace Api { export namespace error.sub {} }',
+    remaining: [
+      "Binding 'error' is not allowed in the nested scope of script.",
+    ],
+  },
+  {
+    filename: 'Component.vue',
+    code: '<script lang="ts">const value = 1</script>\n<script setup lang="ts">const error = 1\nrun(error)</script>',
+    output:
+      '<script lang="ts">const value = 1</script>\n<script setup lang="ts">const error = 1\n\nrun(error)</script>',
+    remaining: [],
+  },
+])(
+  'applies the same fixes with the built plugin in $filename',
+  ({ filename, code, output, remaining, overlap, rules = baseRules }) => {
+    const languageOptions = filename.endsWith('.vue')
+      ? { parser: parserVue, parserOptions: { parser: parserTypeScript } }
+      : { parser: parserTypeScript }
+    const config = {
+      files: ['**/*.{ts,vue}'],
+      languageOptions,
+      plugins: { ntnyq: plugin },
+      rules,
+    }
+    const eslint = new Linter().verifyAndFix(code, config, { filename })
+    expect(eslint.messages.map(message => message.message)).toEqual(remaining)
+    expect(eslint.output).toBe(output)
+
+    const directory = mkdtempSync(join(tmpdir(), 'linter-rules-'))
+    try {
+      const file = join(directory, filename)
+      writeFileSync(file, code)
+      writeFileSync(
+        join(directory, 'oxlint.json'),
+        JSON.stringify({
+          plugins: [],
+          jsPlugins: [{ name: 'ntnyq', specifier: fileURLToPath(entry) }],
+          categories: { correctness: 'off' },
+          rules,
+        }),
+      )
+      function lint(...flags: string[]) {
+        const result = spawnSync(
+          process.execPath,
+          [oxlint, '-c', 'oxlint.json', ...flags, '--format=json', filename],
+          { cwd: directory, encoding: 'utf8' },
+        )
+        expect(result.stderr).toBe('')
+        const { diagnostics }: { diagnostics: { message: string }[] } =
+          JSON.parse(result.stdout)
+        expect(result.status).toBe(diagnostics.length ? 1 : 0)
+        return diagnostics.map(diagnostic => diagnostic.message)
+      }
+
+      const messages = lint('--fix')
+      expect(readFileSync(file, 'utf8')).toBe(output)
+      // Oxlint can retain a diagnostic for an overlapping edit even when
+      // the other fix has already resolved it. Verify the file on disk.
+      expect(messages).toEqual(
+        overlap && messages.length ? [overlap] : remaining,
+      )
+      expect(lint()).toEqual(remaining)
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  },
+)

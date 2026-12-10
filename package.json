@@ -1,0 +1,88 @@
+{
+  "name": "@ntnyq/linter-rules",
+  "version": "0.0.0",
+  "description": "Shared JavaScript and TypeScript rules for ESLint and Oxlint.",
+  "keywords": [
+    "eslint",
+    "eslint-plugin",
+    "javascript",
+    "lint",
+    "oxlint",
+    "oxlint-plugin",
+    "typescript"
+  ],
+  "homepage": "https://github.com/ntnyq/linter-rules#readme",
+  "bugs": {
+    "url": "https://github.com/ntnyq/linter-rules/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "ntnyq",
+    "email": "ntnyq13@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntnyq/linter-rules.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "docs:build": "pnpm -C docs run build",
+    "docs:check": "vitest run tests/docs.test.ts",
+    "docs:dev": "pnpm -C docs run dev",
+    "docs:preview": "pnpm -C docs run preview",
+    "docs:typecheck": "pnpm -C docs run typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "prepare": "husky",
+    "prepublishOnly": "pnpm run build",
+    "release": "run-s release:check release:version",
+    "release:check": "run-s format:check lint typecheck docs:typecheck test docs:build",
+    "release:version": "bumpp",
+    "test": "pnpm run build && vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@eslint/core": "^1.2.1",
+    "@oxlint/plugins": "^1.97.0",
+    "oxlint-plugin-kit": "^0.2.0"
+  },
+  "devDependencies": {
+    "@ntnyq/tsconfig": "^3.1.0",
+    "@types/node": "^26.6.12",
+    "bumpp": "^12.3.0",
+    "changelogithub": "^15.0.5",
+    "eslint": "^10.17.0",
+    "husky": "^9.1.7",
+    "nano-staged": "^1.0.2",
+    "npm-run-all2": "^9.1.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.1-rc",
+    "vitest": "^5.1.2"
+  },
+  "nano-staged": {
+    "*.{js,ts,mjs,mts,tsx}": "oxlint --fix --no-error-on-unmatched-pattern",
+    "*": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

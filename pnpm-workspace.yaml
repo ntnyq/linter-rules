@@ -1,0 +1,14 @@
+packages:
+  - docs
+  - tests
+
+overrides:
+  # changelogithub still pulls in giget 1.x with the deprecated tar 6.
+  giget@1>tar: 8.0.5
+  # Only the docs workspace uses vue-tsc, with TypeScript 6.
+  rolldown-plugin-dts>vue-tsc: '-'
+
+minimumReleaseAge: 0
+ignoreWorkspaceRootCheck: true
+shellEmulator: true
+pmOnFail: warn

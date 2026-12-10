@@ -1,0 +1,97 @@
+:root {
+  --vp-c-brand-1: #5243c9;
+  --vp-c-brand-2: #493ab1;
+  --vp-c-brand-3: #594ad5;
+  --vp-c-brand-soft: rgb(91 75 215 / 12%);
+  --vp-sidebar-width: 19rem;
+}
+
+.dark {
+  --vp-c-brand-1: #b4aaff;
+  --vp-c-brand-2: #7767e2;
+  --vp-c-brand-3: #6151cf;
+  --vp-c-brand-soft: rgb(155 141 255 / 16%);
+}
+
+.VPHomeHero .container {
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.VPHomeHero .container .image {
+  order: 2;
+  width: 100%;
+  margin: 0;
+}
+
+.VPHomeHero .image .image-container {
+  width: 100%;
+  height: auto;
+  max-width: 30rem;
+  transform: none;
+}
+
+.VPHomeHero.has-image .container .main {
+  max-width: 33rem;
+}
+
+.VPHomeHero .heading .text {
+  text-wrap: balance;
+}
+
+.VPHomeHero .main .tagline {
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+.VPFeatures .VPFeature .icon {
+  height: 2.25rem;
+  width: 2.25rem;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  font: 600 1.125rem var(--vp-font-family-mono);
+}
+
+.vp-doc h1,
+.vp-doc table {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .rule-index .vp-doc thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .rule-index .vp-doc :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .rule-index .vp-doc tr {
+    padding: 0.75rem 0;
+    background: none;
+  }
+
+  .rule-index .vp-doc td {
+    padding: 0.125rem 0;
+    border: none;
+  }
+
+  .rule-index .vp-doc td:last-child {
+    color: var(--vp-c-text-2);
+  }
+
+  .rule-index .vp-doc td:last-child::before {
+    content: "Fix · ";
+  }
+
+  .rule-index:lang(zh) .vp-doc td:last-child::before {
+    content: "修复方式 · ";
+  }
+}
+
+@media (min-width: 60rem) {
+  .VPHomeHero.has-image .container .main {
+    width: 50%;
+  }
+}
