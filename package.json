@@ -1,6 +1,6 @@
 {
   "name": "@ntnyq/linter-rules",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared JavaScript and TypeScript rules for ESLint and Oxlint.",
   "keywords": [
     "eslint",
