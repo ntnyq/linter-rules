@@ -33,6 +33,16 @@ const baseRules = {
 
 it.each([
   {
+    filename: 'bigint.ts',
+    rules: { 'ntnyq/no-bigint-syntax': 'error' } satisfies Linter.RulesRecord,
+    code: "type Id = 9007199254740993n\nconst isId = typeof id === 'bigint'",
+    output: "type Id = 9007199254740993n\nconst isId = typeof id === 'bigint'",
+    remaining: [
+      'Use number instead of bigint.',
+      'Unexpected bigint type check.',
+    ],
+  },
+  {
     filename: 'client.ts',
     rules: {
       'ntnyq/prefer-newline-after-file-header': 'error',

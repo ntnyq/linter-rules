@@ -46,6 +46,10 @@ export default [
 
 现有规则无需类型信息。例如，[no-explicit-void-return-type](/zh/rules/no-explicit-void-return-type) 通过函数签名中的类型注解和函数体的控制流判断能否自动修复。
 
+## BigInt {#bigint}
+
+要在 JavaScript 和 TypeScript 中限制 BigInt，建议将 [no-bigint-syntax](/zh/rules/no-bigint-syntax#related-rules) 与另外两条规则配合使用。`no-restricted-globals` 限制运行时 API，`no-restricted-types` 限制类型注解。规则页提供了 ESLint 和 Oxlint 的组合配置。
+
 ## 对象换行 {#objects}
 
 需要让直接返回的对象逐个属性换行时，使用 [return-object-multiline](/zh/rules/return-object-multiline)。需要检查花括号内侧的换行时，使用 [object-curly-newline](/zh/rules/object-curly-newline)，它也可以检查函数实参和变量初始值。

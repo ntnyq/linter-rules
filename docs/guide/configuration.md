@@ -46,6 +46,10 @@ export default [
 
 The current rules work without type information. For [no-explicit-void-return-type](/rules/no-explicit-void-return-type), the rule inspects the written annotation and the function's control flow.
 
+## BigInt {#bigint}
+
+To restrict BigInt in both JavaScript and TypeScript, combine [no-bigint-syntax](/rules/no-bigint-syntax#related-rules) with `no-restricted-globals` for runtime APIs and `no-restricted-types` for type annotations. The rule page includes configurations for ESLint and Oxlint.
+
 ## Object layout {#objects}
 
 Use [return-object-multiline](/rules/return-object-multiline) when each property of a directly returned object needs its own line. Use [object-curly-newline](/rules/object-curly-newline) to check the two brace boundaries, including in function arguments and variable initializers.

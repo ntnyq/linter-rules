@@ -16,7 +16,11 @@ export const groups = [
   {
     en: 'Names and types',
     zh: '命名与类型',
-    rules: ['no-restricted-bindings', 'no-explicit-void-return-type'],
+    rules: [
+      'no-restricted-bindings',
+      'no-explicit-void-return-type',
+      'no-bigint-syntax',
+    ],
   },
   {
     en: 'Comments and layout',

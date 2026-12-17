@@ -1,4 +1,5 @@
 import indentUnindent from './indent-unindent.ts'
+import noBigintSyntax from './no-bigint-syntax.ts'
 import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
 import objectCurlyNewline from './object-curly-newline.ts'
@@ -16,6 +17,10 @@ export const rules = {
    * Aligns tagged templates whose tags strip common indentation.
    */
   'indent-unindent': indentUnindent,
+  /**
+   * Disallows BigInt literals and typeof checks for bigint.
+   */
+  'no-bigint-syntax': noBigintSyntax,
   /**
    * Reports explicit `void` and `Promise<void>` on function implementations.
    */

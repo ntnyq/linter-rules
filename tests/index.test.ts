@@ -5,6 +5,7 @@ it('exposes the same plugin through the default and named exports', () => {
   expect(defaultPlugin).toBe(plugin)
   expect(Object.keys(plugin.rules).toSorted()).toEqual([
     'indent-unindent',
+    'no-bigint-syntax',
     'no-explicit-void-return-type',
     'no-restricted-bindings',
     'object-curly-newline',
