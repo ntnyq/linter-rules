@@ -27,3 +27,8 @@ This rule has no options. Empty objects without comments, nested property values
 The fix preserves commas, comments and line endings. Run a formatter after linting to indent the new lines.
 
 If a line break could move code outside the scope of `@ts-expect-error` or `@ts-ignore`, the rule reports the object and skips the fix.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/return-object-multiline.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/return-object-multiline.test.ts)

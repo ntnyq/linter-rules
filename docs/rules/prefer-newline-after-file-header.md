@@ -29,3 +29,8 @@ Require a blank line immediately after a file header, before any following comme
 ```
 
 The fix inserts the missing line breaks using the file's line endings. Existing blank lines are preserved. The rule skips the fix when splitting a line with a TypeScript suppression directive.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/prefer-newline-after-file-header.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/prefer-newline-after-file-header.test.ts)

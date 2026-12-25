@@ -90,3 +90,8 @@ description: 按相邻语句的类型和匹配顺序控制空行。
 +
  run()
 ```
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/padding-line-between-statements.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/padding-line-between-statements.test.ts)

@@ -48,3 +48,8 @@ Oxlint 单独提供脚本块时会省略起始标签，因此这条规则跳过 
 ```
 
 这里保留了响应对象的 `error` 属性名，将本地变量改为 `requestError`。请手动同步修改对该变量的引用。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-restricted-bindings.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-restricted-bindings.test.ts)

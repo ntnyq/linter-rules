@@ -3,7 +3,7 @@
   "compilerOptions": {
     "types": ["node", "vitepress/client"]
   },
-  "include": [".vitepress/**/*.ts", ".vitepress/**/*.vue"],
+  "include": ["uno.config.ts", ".vitepress/**/*.ts", ".vitepress/**/*.vue"],
   "exclude": [".vitepress/cache", ".vitepress/dist"],
   "vueCompilerOptions": {
     "strictTemplates": true

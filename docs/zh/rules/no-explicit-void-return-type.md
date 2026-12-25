@@ -32,3 +32,8 @@ description: 检查 TypeScript 函数实现中显式写出的 void 和 Promise<v
 上下文类型也可能影响推断结果。例如，向泛型函数传入回调或使用 `satisfies` 时，删除注解可能使返回类型从 `void` 变为 `undefined`。删除 getter 的注解后，TypeScript 还可能采用对应 setter 的参数类型。这些情况都需要手动确认。
 
 如果箭头函数的参数列表与返回类型注解之间存在换行，自动修复和修改建议都会一并删除中间的空白字符，使 `=>` 与 `)` 位于同一行。如果删除操作会丢失注释或影响 TypeScript 错误抑制指令，规则仅报告问题。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-explicit-void-return-type.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-explicit-void-return-type.test.ts)

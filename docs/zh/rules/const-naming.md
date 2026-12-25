@@ -79,3 +79,8 @@ description: 根据词法作用域和初始化表达式检查 const 声明的命
 规则同步重命名绑定及其引用，包括嵌套函数中的引用。修复时会展开对象属性简写，保留原属性名。直接导出的声明、具名导出列表中的绑定、引用信息不完整、候选名称无效或存在命名冲突时，规则仅报告问题。仅配置 `pattern` 或候选名称不符合 `pattern` 时也需要手动修复。
 
 规则会检查同一轮修复中的命名冲突。Vue 文件和直接调用 `eval` 时可访问的作用域可能存在脚本语法树未记录的引用，因此只报告问题。展开 `{ __proto__ }` 时使用计算属性名，保留对象的自有属性。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/const-naming.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/const-naming.test.ts)

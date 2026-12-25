@@ -49,3 +49,8 @@ Arrows capturing `this`, `arguments`, `super` or `new.target`, and arrows using 
 In a non-strict script, converting an arrow that declares `var arguments` can change the initial value from `undefined` to the method's arguments object. The rule leaves these arrows unchanged. A parameter, `let` or `const` named `arguments` still shadows the method's arguments object.
 
 The rule also leaves named functions, single-line expression arrows and conversions that could lose comments or affect `@ts-ignore` or `@ts-expect-error` for manual editing.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/prefer-object-method-syntax.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/prefer-object-method-syntax.test.ts)

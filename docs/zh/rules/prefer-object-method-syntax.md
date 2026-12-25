@@ -49,3 +49,8 @@ description: 在对象字面量中优先使用方法简写，并配置自动转�
 在非严格模式的脚本中，将声明了 `var arguments` 的箭头函数改为方法，可能使变量的初始值从 `undefined` 变为方法的实参对象。规则会跳过这类转换。名为 `arguments` 的形参、`let` 或 `const` 声明仍会遮蔽方法的实参对象。
 
 具名函数、函数体为单行表达式的箭头函数，以及可能丢失注释或影响 `@ts-ignore`、`@ts-expect-error` 指令的转换也需要手动处理。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/prefer-object-method-syntax.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/prefer-object-method-syntax.test.ts)

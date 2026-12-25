@@ -90,3 +90,8 @@ This configuration requires blank lines between top-level statements and leaves 
 +
  run()
 ```
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/padding-line-between-statements.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/padding-line-between-statements.test.ts)

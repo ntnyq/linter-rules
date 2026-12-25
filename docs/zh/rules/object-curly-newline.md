@@ -54,3 +54,8 @@ createEditorCore({
 修复保留文件的换行符和属性之间的空白字符。如果花括号和相邻标记之间有注释，规则会报告问题并保留该侧的原始内容。修复后可以使用格式化工具调整缩进。另见[对象换行规则的组合](/zh/guide/configuration#objects)。
 
 如果在花括号处插入或删除换行会影响 `@ts-expect-error` 或 `@ts-ignore` 的作用范围，规则会保留该侧的原始内容。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/object-curly-newline.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/object-curly-newline.test.ts)

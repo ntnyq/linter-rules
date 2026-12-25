@@ -33,3 +33,8 @@ The fix preserves relative indentation and CRLF line endings, trims outer blank 
 The rule reports indentation problems without fixing them when a template contains a line continuation, an invalid escape or an escape that could affect whitespace, such as `\n`, `\t` or `\u000A`. It also skips fixes that could change the line covered by `@ts-ignore` or `@ts-expect-error`.
 
 To limit memory use, the rule skips fixes when the proposed indentation alone exceeds the original template length by more than 1,048,576 characters.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/indent-unindent.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/indent-unindent.test.ts)

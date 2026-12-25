@@ -29,3 +29,8 @@ description: 在带标签的文件头注释和第一条语句之间保留空行�
 ```
 
 规则沿用文件的换行符补齐所需空行，保留已有空行。如果需要拆分含有 `@ts-ignore` 或 `@ts-expect-error` 的行，规则仅报告问题。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/prefer-newline-after-file-header.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/prefer-newline-after-file-header.test.ts)

@@ -40,3 +40,8 @@ export default settings
 ```
 
 规则跳过导入、重新导出、嵌套声明和成员。检查时取与声明关联且距离最近的 JSDoc，包括装饰器和导出关键字之前的注释。上一条语句的行尾注释、带有 `@file` 等标签的文件头和单独的许可声明均不计入声明文档。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/require-top-level-jsdoc.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/require-top-level-jsdoc.test.ts)

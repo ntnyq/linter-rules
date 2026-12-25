@@ -98,3 +98,8 @@ description: 禁止在 JavaScript 和 TypeScript 中使用 BigInt 字面量和�
 ```
 
 :::
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-bigint-syntax.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-bigint-syntax.test.ts)

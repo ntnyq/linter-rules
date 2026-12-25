@@ -54,3 +54,8 @@ With the option above, the first call changes as follows.
 The fix preserves line endings and spacing between properties. If a comment separates a brace from the adjacent token, the rule reports the violation and leaves that side unchanged. Run a formatter after linting to indent the new lines.
 
 The rule also leaves a brace unchanged if splitting or joining lines there could affect `@ts-expect-error` or `@ts-ignore`.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/object-curly-newline.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/object-curly-newline.test.ts)

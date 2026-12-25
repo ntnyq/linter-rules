@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="10" fill="#5243C9"/>
-  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke="white" d="M14 8C7 8 15 20 6 20c9 0 1 12 8 12M26 8c7 0-1 12 8 12-9 0-1 12-8 12"/>
-    <path stroke="#8CFFDC" d="m15.5 20 3.5 3.5 6-7.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Linter Rules</title>
+  <defs>
+    <linearGradient id="violet" x1="12" y1="5" x2="50" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8875FF"/>
+      <stop offset="1" stop-color="#4931BD"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="32" y1="19" x2="32" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A0FFCF"/>
+      <stop offset="1" stop-color="#24E5F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#violet)"/>
+  <path fill="#392396" fill-opacity=".45" d="M19 4h26q3 0 4.5 2.6l13 22.8q1.5 2.6 0 5.2l-13 22.8Q48 60 45 60H19q-3 0-4.5-2.6l-13-22.8q-1.5-2.6 0-5.2l13-22.8Q16 4 19 4Z"/>
+  <path fill="#30216F" stroke="white" stroke-width="3" stroke-linejoin="round" d="m32 9 20 11.5v23L32 55 12 43.5v-23Z"/>
+  <path fill="url(#mint)" d="M28 19h8v6h8l-8 8v4q3-1 5-3l5 5q-14 13-28 0l5-5q2 2 5 3v-4l-8-8h8Z"/>
 </svg>

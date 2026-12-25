@@ -16,17 +16,17 @@ hero:
       link: https://github.com/ntnyq/linter-rules
 
 features:
-  - icon: '{ }'
+  - icon: '<span class="i-lucide-box" aria-hidden="true"></span>'
     title: Objects and methods
     details: Split returned objects across lines, control brace placement and prefer method syntax.
     link: /rules/#objects
     linkText: Explore object rules
-  - icon: Aa
+  - icon: '<span class="i-lucide-tags" aria-hidden="true"></span>'
     title: Names and types
     details: Restrict binding names by scope and let TypeScript infer void return types.
     link: /rules/#bindings
     linkText: Explore declaration rules
-  - icon: ↵
+  - icon: '<span class="i-lucide-message-square-text" aria-hidden="true"></span>'
     title: Comments and layout
     details: Require multiline JSDoc, set blank lines after headers and between statements, and indent tagged templates.
     link: /rules/#spacing

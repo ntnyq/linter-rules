@@ -1,13 +1,29 @@
-# @ntnyq/linter-rules
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ntnyq/linter-rules/main/docs/public/logo.svg" width="112" height="112" alt="Linter Rules">
+</p>
 
-[![CI](https://github.com/ntnyq/linter-rules/workflows/CI/badge.svg)](https://github.com/ntnyq/linter-rules/actions)
-[![NPM VERSION](https://img.shields.io/npm/v/@ntnyq/linter-rules.svg)](https://www.npmjs.com/package/@ntnyq/linter-rules)
-[![NPM DOWNLOADS](https://img.shields.io/npm/dy/@ntnyq/linter-rules.svg)](https://www.npmjs.com/package/@ntnyq/linter-rules)
-[![LICENSE](https://img.shields.io/github/license/ntnyq/linter-rules.svg)](https://github.com/ntnyq/linter-rules/blob/main/LICENSE)
+<h1 align="center">@ntnyq/linter-rules</h1>
 
-Shared JavaScript and TypeScript rules for [ESLint](https://eslint.org/) and [Oxlint](https://oxc.rs/docs/guide/usage/linter.html).
+<p align="center">
+  Shared JavaScript and TypeScript rules for <a href="https://eslint.org/">ESLint</a> and <a href="https://oxc.rs/docs/guide/usage/linter.html">Oxlint</a>.
+</p>
 
-[Documentation](https://github.com/ntnyq/linter-rules/blob/main/docs/guide/index.md) · [简体中文文档](https://github.com/ntnyq/linter-rules/blob/main/docs/zh/guide/index.md) · [Rules](#rules)
+<p align="center">
+  <a href="https://github.com/ntnyq/linter-rules/actions"><img src="https://github.com/ntnyq/linter-rules/workflows/CI/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/@ntnyq/linter-rules"><img src="https://img.shields.io/npm/v/@ntnyq/linter-rules.svg" alt="NPM VERSION"></a>
+  <a href="https://www.npmjs.com/package/@ntnyq/linter-rules"><img src="https://img.shields.io/npm/dy/@ntnyq/linter-rules.svg" alt="NPM DOWNLOADS"></a>
+  <a href="https://github.com/ntnyq/linter-rules/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ntnyq/linter-rules.svg" alt="LICENSE"></a>
+</p>
+
+<p align="center">
+  English | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ntnyq/linter-rules/blob/main/docs/guide/index.md">Documentation</a> ·
+  <a href="https://github.com/ntnyq/linter-rules/blob/main/docs/zh/guide/index.md">简体中文文档</a> ·
+  <a href="#rules">Rules</a>
+</p>
 
 ## Installation
 

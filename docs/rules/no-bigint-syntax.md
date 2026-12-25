@@ -98,3 +98,8 @@ To restrict BigInt APIs and type annotations as well, enable these two rules alo
 ```
 
 :::
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-bigint-syntax.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-bigint-syntax.test.ts)

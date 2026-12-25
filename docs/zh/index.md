@@ -16,17 +16,17 @@ hero:
       link: https://github.com/ntnyq/linter-rules
 
 features:
-  - icon: '{ }'
+  - icon: '<span class="i-lucide-box" aria-hidden="true"></span>'
     title: 对象与方法
     details: 让返回对象的属性逐行排列，控制花括号内侧的换行，统一对象方法的写法。
     link: /zh/rules/#objects
     linkText: 查看对象规则
-  - icon: Aa
+  - icon: '<span class="i-lucide-tags" aria-hidden="true"></span>'
     title: 命名与类型
     details: 按作用域限制变量名，让 TypeScript 推断函数的 void 返回类型。
     link: /zh/rules/#bindings
     linkText: 查看声明规则
-  - icon: ↵
+  - icon: '<span class="i-lucide-message-square-text" aria-hidden="true"></span>'
     title: 注释与排版
     details: 要求顶层声明使用多行 JSDoc，控制文件头后的空行、语句间的空行和标签模板的缩进。
     link: /zh/rules/#spacing

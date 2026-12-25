@@ -48,3 +48,8 @@ The shared rule skips `.vue` files. Oxlint provides each script block without it
 ```
 
 Rename the binding and its references together. The rule provides no automatic rename.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-restricted-bindings.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-restricted-bindings.test.ts)

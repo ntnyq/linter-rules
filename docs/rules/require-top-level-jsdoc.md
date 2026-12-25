@@ -40,3 +40,8 @@ export default settings
 ```
 
 The rule skips imports, re-exports, nested declarations and members. It looks for the closest JSDoc attached to the declaration, including comments before decorators and export keywords. A trailing comment on the previous statement, a file header such as `@file`, or a standalone license notice does not document the declaration.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/require-top-level-jsdoc.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/require-top-level-jsdoc.test.ts)

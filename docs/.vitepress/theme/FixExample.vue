@@ -12,12 +12,21 @@ const rule = 'no-explicit-void-return-type'
 </script>
 
 <template>
-  <div class="example">
-    <div class="toolbar">
-      <span class="file"><b>TS</b> client.ts</span>
-      <div class="switch">
+  <div
+    class="w-full max-w-[30rem] overflow-hidden rounded-2xl border border-solid border-[#393951] bg-[#1e1e32] text-left [font:0.875rem_var(--vp-font-family-mono)] text-[#eae9ff] shadow-[0_16px_40px_-16px_rgb(35_27_106_/_35%)]"
+  >
+    <div
+      class="flex items-center justify-between gap-2.5 border-b border-b-solid border-[#393951] px-4.5 py-3.5"
+    >
+      <span class="flex items-center gap-2.5"
+        ><b class="text-[#7ecaff]">TS</b> client.ts</span
+      >
+      <div
+        class="flex items-center rounded-lg bg-[#131323] p-[3px] [font:500_0.8125rem_var(--vp-font-family-base)] text-[#c0bfd6]"
+      >
         <button
           type="button"
+          class="rounded-md px-3 py-1 aria-pressed:bg-[#494868] aria-pressed:text-white"
           :aria-pressed="!fixed"
           @click="fixed = false"
         >
@@ -25,6 +34,7 @@ const rule = 'no-explicit-void-return-type'
         </button>
         <button
           type="button"
+          class="rounded-md px-3 py-1 aria-pressed:bg-[#494868] aria-pressed:text-white"
           :aria-pressed="fixed"
           @click="fixed = true"
         >
@@ -33,138 +43,32 @@ const rule = 'no-explicit-void-return-type'
       </div>
     </div>
     <pre
+      class="overflow-auto whitespace-pre py-6 text-[clamp(0.75rem,1.45vw,1rem)] leading-[2] [counter-reset:line]"
       aria-live="polite"
-    ><code><span class="line"><span class="keyword">function</span> <span class="call">disconnect</span>()<span v-if="!fixed" class="annotation">: void</span> {</span>
-<span class="line">  socket.<span class="call">close</span>()</span>
-<span class="line">  cache.<span class="call">clear</span>()</span>
-<span class="line">}</span></code></pre>
-    <a :href="withBase((zh ? '/zh' : '') + '/rules/' + rule)">
+    ><code><span><span class="text-[#d3a6ff]">function</span> <span class="text-[#8fd3ff]">disconnect</span>()<span v-if="!fixed" class="bg-[#582f46] text-[#ffabb8] underline decoration-wavy decoration-[#ff889c] underline-offset-4">: void</span> {</span>
+<span>  socket.<span class="text-[#8fd3ff]">close</span>()</span>
+<span>  cache.<span class="text-[#8fd3ff]">clear</span>()</span>
+<span>}</span></code></pre>
+    <a
+      class="flex items-center gap-2.5 border-t border-t-solid border-[#393951] px-4.5 py-4 text-[0.8125rem] text-[#d2d1e7] hover:text-white"
+      :href="withBase((zh ? '/zh' : '') + '/rules/' + rule)"
+    >
       <span
-        :class="{ fixed }"
+        class="w-5 rounded-full text-center font-bold leading-5 text-[#1e1e32]"
+        :class="fixed ? 'bg-[#8cffdc]' : 'bg-[#ffabb8]'"
         aria-hidden="true"
         >{{ fixed ? '✓' : '!' }}</span
       >
       {{ rule }}
-      <span class="vpi-arrow-right" />
+      <span class="vpi-arrow-right ml-auto" />
     </a>
   </div>
 </template>
 
 <style scoped>
-.example {
-  width: 100%;
-  max-width: 30rem;
-  overflow: hidden;
-  border: 1px solid #393951;
-  border-radius: 1rem;
-  background: #1e1e32;
-  box-shadow: 0 16px 40px -16px rgb(35 27 106 / 35%);
-  color: #eae9ff;
-  text-align: left;
-  font: 0.875rem var(--vp-font-family-mono);
-}
-
-.toolbar,
-.file,
-.switch,
-a {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.toolbar {
-  justify-content: space-between;
-  padding: 0.875rem 1.125rem;
-  border-bottom: 1px solid #393951;
-}
-
-.file b {
-  color: #7ecaff;
-}
-
-.switch {
-  gap: 0;
-  padding: 3px;
-  border-radius: 0.5rem;
-  background: #131323;
-  font: 500 0.8125rem var(--vp-font-family-base);
-  color: #c0bfd6;
-}
-
-button {
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.375rem;
-}
-
-button[aria-pressed='true'] {
-  background: #494868;
-  color: white;
-}
-
-pre {
-  padding: 1.5rem 0;
-  font-size: clamp(0.75rem, 1.45vw, 1rem);
-  line-height: 2;
-  overflow: auto;
-  counter-reset: line;
-}
-
-.line {
-  white-space: pre;
-}
-
-.line::before {
-  display: inline-block;
-  width: 2.8em;
-  padding-right: 1.2em;
-  text-align: right;
-  color: #9492b0;
+code > span::before {
+  --uno: inline-block w-[2.8em] pr-[1.2em] text-right text-[#9492b0];
   counter-increment: line;
   content: counter(line);
-}
-
-.keyword {
-  color: #d3a6ff;
-}
-
-.call {
-  color: #8fd3ff;
-}
-
-.annotation {
-  background: #582f46;
-  color: #ffabb8;
-  text-decoration: underline wavy #ff889c;
-  text-underline-offset: 4px;
-}
-
-a {
-  padding: 1rem 1.125rem;
-  border-top: 1px solid #393951;
-  font-size: 0.8125rem;
-  color: #d2d1e7;
-}
-
-a:hover {
-  color: white;
-}
-
-a span:first-child {
-  width: 1.25rem;
-  border-radius: 50%;
-  text-align: center;
-  font-weight: 700;
-  line-height: 1.25rem;
-  background: #ffabb8;
-  color: #1e1e32;
-}
-
-a span.fixed {
-  background: #8cffdc;
-}
-
-a span:last-child {
-  margin-left: auto;
 }
 </style>

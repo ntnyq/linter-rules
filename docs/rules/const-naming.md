@@ -79,3 +79,8 @@ Require `RE_` for regular expression literals at any depth and at least two word
 The fixer renames the binding and its references, including those in nested functions. It expands shorthand properties to preserve keys. Direct exports, named export specifiers, ambiguous references, invalid identifiers and name conflicts require manual review. The rule also skips fixes when only `pattern` is set or the proposed name fails the pattern.
 
 The fixer checks for conflicts across edits in the same pass. It leaves names unchanged in Vue files and in scopes visible to a direct `eval` call, where references may occur outside the script syntax tree. For `{ __proto__ }`, it uses a computed key to preserve the own property.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/const-naming.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/const-naming.test.ts)

@@ -1,3 +1,4 @@
+import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vitepress'
 import pkg from '../../package.json' with { type: 'json' }
 import { navigation } from './navigation.ts'
@@ -6,6 +7,13 @@ export default defineConfig({
   title: 'Linter Rules',
   description: pkg.description,
   cleanUrls: true,
+  vite: {
+    plugins: [
+      UnoCSS({
+        inspector: false,
+      }),
+    ],
+  },
   lastUpdated: true,
   head: [
     [

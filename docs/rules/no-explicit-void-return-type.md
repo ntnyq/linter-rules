@@ -32,3 +32,8 @@ TypeScript can infer `never` or `Promise<never>` for an arrow function, function
 Contextual typing can also change the inferred result. For example, passing a callback to a generic function or using `satisfies` can cause TypeScript to infer `undefined` instead of `void`. A getter can inherit its setter's parameter type. The rule only offers suggestions in these cases.
 
 If a line break separates an arrow function's parameter list from its return annotation, both fixes and suggestions remove the intervening whitespace to keep `=>` on the same line as `)`. The rule reports the annotation without an edit if the removal would discard a comment or affect a TypeScript error directive.
+
+## :mag: Implementation {#implementation}
+
+- [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-explicit-void-return-type.ts)
+- [Test source](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/no-explicit-void-return-type.test.ts)

@@ -27,3 +27,8 @@ description: 要求直接返回的对象逐个属性换行，右花括号单独�
 规则保留逗号、注释和文件中的换行符。修复后可以用格式化工具调整缩进。若还需要检查变量初始值或函数实参，请参阅 [object-curly-newline](/zh/rules/object-curly-newline)。
 
 如果换行会使代码超出 `@ts-expect-error` 或 `@ts-ignore` 的作用范围，规则只报告问题，跳过自动修复。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/return-object-multiline.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/return-object-multiline.test.ts)

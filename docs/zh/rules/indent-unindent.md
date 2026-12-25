@@ -33,3 +33,8 @@ description: 统一会在运行时移除公共缩进的标签模板的排版。
 当模板包含反斜杠续行、无效转义或可能影响空白字符的转义序列（如 `\n`、`\t`、`\u000A`）时，规则只报告缩进问题。修复可能改变 `@ts-ignore` 或 `@ts-expect-error` 指令的作用行时，规则也会跳过自动修复。
 
 为限制内存占用，若修复后的缩进字符总数与原模板长度之差超过 1,048,576，规则会跳过自动修复。
+
+## :mag: 实现 {#implementation}
+
+- [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/indent-unindent.ts)
+- [测试源码](https://github.com/ntnyq/linter-rules/blob/main/tests/rules/indent-unindent.test.ts)
