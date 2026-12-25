@@ -26,6 +26,14 @@ Provide one option per pattern. The last matching pattern wins. With no matching
 
 Both `prev` and `next` accept a selector or an array of selectors. Labels are ignored when matching. For example, `export const` matches `export`. A semicolon at the start of the next expression does not count towards the previous statement's line count.
 
+### Scope {#scope}
+
+Each pattern can set its own `scope`. The last pattern that matches `scope`, `prev` and `next` wins.
+
+- `all` (default) checks every level.
+- `top-level` checks only adjacent statements directly in `Program.body`.
+- `nested` checks only statements inside function bodies, other blocks, class static blocks and TypeScript namespaces, as well as adjacent `switch` clauses and statements within each clause.
+
 ### Statement selectors {#selectors}
 
 | Selector                                               | Matches                                                                                             |
@@ -58,3 +66,27 @@ Both `prev` and `next` accept a selector or an array of selectors. Labels are ig
 ```
 
 The rule checks each Vue script block separately. The fix keeps trailing comments and leading semicolons in place. Blank lines on either side of a comment count as padding. For `never`, multiple gaps separated by comments require manual review. The rule also skips fixes that would split a line protected by `@ts-ignore` or `@ts-expect-error`.
+
+### Add blank lines only at the top level {#top-level}
+
+This configuration requires blank lines between top-level statements and leaves the function body unchanged.
+
+```json
+{
+  "ntnyq/padding-line-between-statements": [
+    "error",
+    { "blankLine": "always", "prev": "*", "next": "*", "scope": "top-level" }
+  ]
+}
+```
+
+```diff
+ const value = 1
++
+ function run() {
+   const result = compute(value)
+   return result
+ }
++
+ run()
+```

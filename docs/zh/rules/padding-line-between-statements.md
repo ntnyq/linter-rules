@@ -26,6 +26,14 @@ description: 按相邻语句的类型和匹配顺序控制空行。
 
 `prev` 和 `next` 都可接收单个选择器或选择器数组。匹配时忽略语句标签。`export const` 按 `export` 匹配。判断语句占用的行数时，下一行表达式开头的分号不计入上一条语句。
 
+### 检查范围 {#scope}
+
+每个配置项都可以单独设置 `scope`。规则按顺序匹配 `scope`、`prev` 和 `next`，最后一个同时满足三个条件的配置项生效。
+
+- `all`（默认值）检查所有层级。
+- `top-level` 仅检查文件顶层的相邻语句，即直接位于 `Program.body` 中的语句。
+- `nested` 仅检查函数体、其他代码块、类静态初始化块和 TypeScript 命名空间中的语句，也检查 `switch` 的相邻分支以及同一分支内的语句。
+
 ### 语句选择器 {#selectors}
 
 | 选择器                                                 | 匹配对象                                                                                       |
@@ -58,3 +66,27 @@ description: 按相邻语句的类型和匹配顺序控制空行。
 ```
 
 示例中第二项配置允许连续声明之间保留原有空行，第一项要求声明组与后续调用之间有空行。规则分别检查 Vue 组件中的各个脚本块。修复会保留行尾注释和行首分号的位置。注释任一侧的空行都计入间隔。使用 `never` 时，如果注释隔开了多处空行，需要手动处理。如果换行会拆分受 `@ts-ignore` 或 `@ts-expect-error` 保护的行，规则仅报告问题。
+
+### 仅在文件顶层添加空行 {#top-level}
+
+以下配置要求顶层语句之间有空行，保留函数体内的原有排版。
+
+```json
+{
+  "ntnyq/padding-line-between-statements": [
+    "error",
+    { "blankLine": "always", "prev": "*", "next": "*", "scope": "top-level" }
+  ]
+}
+```
+
+```diff
+ const value = 1
++
+ function run() {
+   const result = compute(value)
+   return result
+ }
++
+ run()
+```

@@ -12,6 +12,12 @@ const RULE_NAME = 'padding-line-between-statements'
 
 const ALWAYS: Options = [{ blankLine: 'always', prev: '*', next: '*' }]
 const NEVER: Options = [{ blankLine: 'never', prev: '*', next: '*' }]
+const TOP_LEVEL: Options = [
+  { blankLine: 'always', prev: '*', next: '*', scope: 'top-level' },
+]
+const NESTED: Options = [
+  { blankLine: 'always', prev: '*', next: '*', scope: 'nested' },
+]
 const CONTROL_FLOW: Options = [
   {
     blankLine: 'always',
@@ -27,6 +33,15 @@ const CONTROL_FLOW: Options = [
 
 runRuleTests(RULE_NAME, {
   valid: [
+    { code: 'foo(); bar()', options: NESTED },
+    { code: 'namespace Api { foo(); bar() }', options: TOP_LEVEL },
+    {
+      code: 'function run() { foo(); bar() }\n\nrun()',
+      options: [
+        ...ALWAYS,
+        { blankLine: 'any', prev: '*', next: '*', scope: 'nested' },
+      ],
+    },
     { code: 'foo(); bar()' },
     { code: 'foo(); bar()', options: [] },
     {
@@ -60,6 +75,39 @@ runRuleTests(RULE_NAME, {
     },
   ],
   invalid: [
+    {
+      code: 'function run() { foo(); bar() }\nrun()',
+      options: TOP_LEVEL,
+      errors: [{ messageId: 'expectedBlankLine', line: 2, column: 1 }],
+      output: 'function run() { foo(); bar() }\n\nrun()',
+    },
+    {
+      code: 'function run() { foo()\n  bar() }\nrun()',
+      options: NESTED,
+      errors: [{ messageId: 'expectedBlankLine', line: 2, column: 3 }],
+      output: 'function run() { foo()\n\n  bar() }\nrun()',
+    },
+    {
+      code: 'class Api { static { foo()\nbar() } }\n\nrun()',
+      options: [
+        { blankLine: 'always', prev: '*', next: '*', scope: 'all' },
+        { blankLine: 'never', prev: '*', next: '*', scope: 'top-level' },
+      ],
+      errors: [
+        { messageId: 'expectedBlankLine', line: 2, column: 1 },
+        { messageId: 'unexpectedBlankLine', line: 4, column: 1 },
+      ],
+      output: 'class Api { static { foo()\n\nbar() } }\nrun()',
+    },
+    {
+      code: 'switch (x) { case 1: foo()\nbreak\ndefault: bar() }\nrun()',
+      options: NESTED,
+      errors: [
+        { messageId: 'expectedBlankLine', line: 2, column: 1 },
+        { messageId: 'expectedBlankLine', line: 3, column: 1 },
+      ],
+      output: 'switch (x) { case 1: foo()\n\nbreak\n\ndefault: bar() }\nrun()',
+    },
     {
       code: 'const run = () => {}\nrun()',
       options: [{ blankLine: 'always', prev: 'block-like', next: '*' }],
@@ -363,6 +411,7 @@ describe('padding-line-between-statements configuration', () => {
   const linter = new Linter()
 
   it.each([
+    { blankLine: 'always', prev: '*', next: '*', scope: 'block' },
     { blankLine: 'sometimes', prev: '*', next: '*' },
     { blankLine: 'always', prev: 'unknown', next: '*' },
     { blankLine: 'always', prev: [], next: '*' },

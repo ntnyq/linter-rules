@@ -62,6 +62,8 @@ const STATEMENT_TYPES = [
  */
 export type StatementType = (typeof STATEMENT_TYPES)[number]
 
+type StatementScope = 'top-level' | 'nested'
+
 /**
  * A blank line requirement for two adjacent statements in the same list.
  */
@@ -78,6 +80,12 @@ export type PaddingConfig = {
    * Selectors for the following statement. Any one match is sufficient.
    */
   next: StatementType | StatementType[]
+  /**
+   * Restrict this pattern to the program body or to nested statement lists.
+   *
+   * @default 'all'
+   */
+  scope?: 'all' | StatementScope
 }
 
 /**
@@ -393,6 +401,7 @@ export default defineTypedRule<Options>()({
           blankLine: { type: 'string', enum: ['always', 'never', 'any'] },
           prev: { $ref: '#/definitions/statementType' },
           next: { $ref: '#/definitions/statementType' },
+          scope: { type: 'string', enum: ['all', 'top-level', 'nested'] },
         },
         required: ['blankLine', 'prev', 'next'],
         additionalProperties: false,
@@ -441,8 +450,12 @@ export default defineTypedRule<Options>()({
      * Applies the last matching pattern to each adjacent pair in source order.
      *
      * @param statements - Sibling statements or clauses from one switch
+     * @param scope - Location of the statement list in the program
      */
-    function verifyStatements(statements: ESTree.Node[]) {
+    function verifyStatements(
+      statements: ESTree.Node[],
+      scope: StatementScope,
+    ) {
       for (let index = 1; index < statements.length; index++) {
         const previous = statements[index - 1]
         const next = statements[index]
@@ -452,9 +465,10 @@ export default defineTypedRule<Options>()({
         }
 
         const config = options.findLast(
-          entry =>
-            matchesStatement(previous, entry.prev, sourceCode, blockEnds) &&
-            matchesStatement(next, entry.next, sourceCode, blockEnds),
+          ({ scope: target = 'all', prev, next: nextSelector }) =>
+            (target === 'all' || target === scope) &&
+            matchesStatement(previous, prev, sourceCode, blockEnds) &&
+            matchesStatement(next, nextSelector, sourceCode, blockEnds),
         )
 
         if (!config || config.blankLine === 'any') {
@@ -534,18 +548,18 @@ export default defineTypedRule<Options>()({
     }
 
     return {
-      'Program:exit': node => verifyStatements(node.body),
+      'Program:exit': node => verifyStatements(node.body, 'top-level'),
       'BlockStatement:exit'(node) {
         blockEnds.add(node.range[1])
-        verifyStatements(node.body)
+        verifyStatements(node.body, 'nested')
       },
-      'StaticBlock:exit': node => verifyStatements(node.body),
+      'StaticBlock:exit': node => verifyStatements(node.body, 'nested'),
       'SwitchStatement:exit'(node) {
         blockEnds.add(node.range[1])
-        verifyStatements(node.cases)
+        verifyStatements(node.cases, 'nested')
       },
-      'SwitchCase:exit': node => verifyStatements(node.consequent),
-      'TSModuleBlock:exit': node => verifyStatements(node.body),
+      'SwitchCase:exit': node => verifyStatements(node.consequent, 'nested'),
+      'TSModuleBlock:exit': node => verifyStatements(node.body, 'nested'),
     }
   },
 })
