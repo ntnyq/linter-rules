@@ -140,7 +140,6 @@ it.each([
     remaining: [],
   },
   {
-    // Oxlint 1.97's RuleTester throws when looking up diagnostics inside TSModuleBlock.
     filename: 'namespace.ts',
     code: 'namespace Api { const error = 1\nif (error) {}\nrun(error) }',
     output: 'namespace Api { const error = 1\n\nif (error) {}\n\nrun(error) }',

@@ -25,6 +25,6 @@ If the package cannot be resolved, [install the plugin](/guide/#install) in the 
 
 Some fixes need a decision from the developer. For example, converting a normal function to a method removes its ability to be called with `new`. Check the [method conversion options](/rules/prefer-object-method-syntax) and review any suggestions in your editor.
 
-When two fixes overlap, Oxlint 1.97 can still print a diagnostic for the original code. For example, both object layout rules can edit the same returned object. Run Oxlint again without `--fix` to check the saved file.
+When two fixes overlap, Oxlint 1.99 can still print a diagnostic for the original code. For example, both object layout rules can edit the same returned object. Run Oxlint again without `--fix` to check the saved file.
 
 When fixes alternate between two layouts, look for contradictory rules. For instance, `object-curly-newline: "never"` conflicts with `return-object-multiline` on returned objects. Use [compatible conditions](/guide/configuration#objects) and check whether your formatter collapses short objects.

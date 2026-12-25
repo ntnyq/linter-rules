@@ -76,6 +76,14 @@ runRuleTests(RULE_NAME, {
   ],
   invalid: [
     {
+      code: 'namespace Api { if (ready) {}\nbar() }',
+      options: [
+        { blankLine: 'always', prev: 'block-like', next: '*', scope: 'nested' },
+      ],
+      errors: [{ messageId: 'expectedBlankLine', line: 2, column: 1 }],
+      output: 'namespace Api { if (ready) {}\n\nbar() }',
+    },
+    {
       code: 'function run() { foo(); bar() }\nrun()',
       options: TOP_LEVEL,
       errors: [{ messageId: 'expectedBlankLine', line: 2, column: 1 }],

@@ -25,6 +25,6 @@ node --input-type=module -e "import plugin from '@ntnyq/linter-rules'; console.l
 
 部分修改需要开发者判断。例如，将普通函数改为对象方法后，就无法再用 `new` 调用它。请查看[方法转换选项](/zh/rules/prefer-object-method-syntax)，并在编辑器中检查修复建议。
 
-当两条规则的修复范围重叠时，例如同时修改同一个返回对象的换行，Oxlint 1.97 可能仍会显示修改前的诊断。去掉 `--fix` 再运行一次 Oxlint，即可检查保存后的文件。
+当两条规则的修复范围重叠时，例如同时修改同一个返回对象的换行，Oxlint 1.99 可能仍会显示修改前的诊断。去掉 `--fix` 再运行一次 Oxlint，即可检查保存后的文件。
 
 如果多次修复后代码在两种格式之间反复切换，请检查规则是否冲突。例如，`object-curly-newline` 的 `"never"` 选项与 `return-object-multiline` 对返回对象的要求冲突。可以改用[兼容的条件配置](/zh/guide/configuration#objects)，同时检查格式化工具是否会把短对象合并为一行。

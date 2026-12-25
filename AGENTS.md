@@ -16,7 +16,7 @@ Group shared declarations by purpose in named files within `src/constants/`, `sr
 ### Tests, documentation and build output
 
 - `tests/` uses TypeScript 6 for parser and compiler API tests. `tests/rules/` covers individual rules, `tests/helpers/` shares test utilities across linters and `tests/integration/` covers CLI and parser behavior.
-- `docs/` contains the English VitePress site and `docs/zh/` its Simplified Chinese translation. `docs/.vitepress/` contains the site configuration, navigation and theme. The site builds to `docs/.vitepress/dist/`. The docs workspace uses TypeScript 6 because `vue-tsc` 3.4.1 loads `typescript/lib/tsc`, which TypeScript 7.0.2 does not export.
+- `docs/` contains the English VitePress site and `docs/zh/` its Simplified Chinese translation. `docs/.vitepress/` contains the site configuration, navigation and theme. The site builds to `docs/.vitepress/dist/`. The docs workspace uses TypeScript 6 because `vue-tsc` 3.4.4 loads `typescript/lib/tsc`, which TypeScript 7.1.2 does not export.
 - `dist/` contains the plugin JavaScript and type declarations built by the root project with TypeScript 7.
 
 ## Development Commands

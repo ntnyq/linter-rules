@@ -442,8 +442,8 @@ export default defineTypedRule<Options>()({
     const isProtected = createDirectiveGuard(sourceCode)
     const newline = getLineEnding(sourceCode.text)
 
-    // Check pairs on exit so every nested block is known. Oxlint 1.97's
-    // getNodeByRangeIndex can throw inside a TypeScript namespace.
+    // Collect block ends before checking pairs on exit to avoid traversing
+    // the AST from the root for each block-like selector.
     const blockEnds = new Set<number>()
 
     /**
