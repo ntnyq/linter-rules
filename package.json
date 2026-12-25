@@ -81,9 +81,24 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
+  "peerDependencies": {
+    "eslint": "^10.0.0",
+    "oxlint": "^1.94.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    }
+  },
   "nano-staged": {
     "*.{js,ts,mjs,mts,tsx}": "oxlint --fix --no-error-on-unmatched-pattern",
     "*": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24"
   },
   "packageManager": "pnpm@12.30.1"
 }

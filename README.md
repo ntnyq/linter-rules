@@ -11,6 +11,8 @@ Shared JavaScript and TypeScript rules for [ESLint](https://eslint.org/) and [Ox
 
 ## Installation
 
+Use Node.js `^22.19.0 || >=24` with either ESLint `^10.0.0` or Oxlint `^1.94.0`. Only one linter is required.
+
 Install the plugin as a development dependency in your ESLint or Oxlint project.
 
 ```shell

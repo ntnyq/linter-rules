@@ -25,24 +25,6 @@ export default defineTypedRule({
         'Returned objects must use multiline formatting with each property on a separate line.',
     },
   },
-  /**
-   * Checks explicit returns and concise arrow bodies, including objects
-   * wrapped in TypeScript assertions or `satisfies` expressions.
-   *
-   * @param context - Source file and diagnostic reporter from the linter
-   * @returns Visitors that check return statements and arrow functions
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['return-object-multiline']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // ArrowFunctionExpression reports the object in `() => ({ id })`.
-   * ```
-   */
   create(context) {
     const sourceCode = context.sourceCode
     const isProtected = createDirectiveGuard(sourceCode)
@@ -65,6 +47,8 @@ export default defineTypedRule({
         return
       }
 
+      // Treat the closing brace as the final boundary so it gets its own
+      // line even when the object contains only a comment.
       const parts = [...node.properties, sourceCode.getLastToken(node)!]
       const ranges: Range[] = []
       let previousEndLine = node.loc.start.line

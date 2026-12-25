@@ -3,7 +3,10 @@ import { defineTypedRuleFromSchema } from 'oxlint-plugin-kit'
 import { getRuleDocsUrl } from '../utils/index.ts'
 
 /**
- * Matches the runtime typeof operator on either side of a comparison.
+ * Matches the runtime `typeof` operator.
+ *
+ * @param node - Comparison operand or switch discriminant
+ * @returns Whether the node applies `typeof` directly
  */
 function isTypeofExpression(node: ESTree.Node) {
   return node.type === 'UnaryExpression' && node.operator === 'typeof'
@@ -11,11 +14,15 @@ function isTypeofExpression(node: ESTree.Node) {
 
 /**
  * Checks whether the string literal is compared directly with a typeof result.
+ *
+ * @param node - The string literal `'bigint'`
+ * @returns Whether an equality check or switch case tests a `typeof` result
  */
 function isTypeofCheck(node: ESTree.StringLiteral) {
   const { parent } = node
   if (parent.type === 'BinaryExpression') {
     return (
+      // Either operand can be the string, so inspect the opposite side.
       ['==', '===', '!=', '!=='].includes(parent.operator) &&
       isTypeofExpression(parent.left === node ? parent.right : parent.left)
     )
@@ -43,6 +50,11 @@ export default defineTypedRuleFromSchema({
       {
         type: 'object',
         properties: {
+          /**
+           * Also report comparisons and switch cases that test for bigint.
+           *
+           * @default true
+           */
           checkTypeof: {
             type: 'boolean',
             description:
@@ -58,19 +70,6 @@ export default defineTypedRuleFromSchema({
       unexpectedTypeCheck: 'Unexpected bigint type check.',
     },
   },
-  /**
-   * Reports the literal itself so a switch diagnostic excludes the case body.
-   *
-   * @example
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['no-bigint-syntax']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // Literal reports both 1n and the string in typeof value === 'bigint'.
-   * ```
-   */
   create(context) {
     const { checkTypeof } = context.options[0]
 

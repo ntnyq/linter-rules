@@ -161,24 +161,6 @@ export default defineTypedRule({
         'Remove the explicit `{{returnType}}` return type; TypeScript may infer a different type.',
     },
   },
-  /**
-   * Collects return statements separately for each function before deciding
-   * whether to offer an automatic fix or a suggestion.
-   *
-   * @param context - Linter context for the current TypeScript source file
-   * @returns Code path and AST listeners that report annotations at path exit
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['no-explicit-void-return-type']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // onCodePathEnd reports `: void` in `function dispose(): void {}`.
-   * ```
-   */
   create(context) {
     const sourceCode = context.sourceCode
     const hasDirective = createDirectiveGuard(sourceCode)
@@ -259,6 +241,7 @@ export default defineTypedRule({
       const hasReachableReturn = codePath.returnedSegments.some(
         segment => segment.reachable,
       )
+      // Only async functions wrap an inferred void result in a promise.
       const hasMatchingFunctionKind =
         returnTypeKind === 'promiseVoid' ? node.async : !node.async
       const canAutoFix =

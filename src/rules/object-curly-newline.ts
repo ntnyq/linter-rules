@@ -173,23 +173,6 @@ export default defineTypedRule<Options>()({
         'Unexpected line break before this closing brace.',
     },
   },
-  /**
-   * Checks each brace independently so a comment can prevent one side's fix.
-   *
-   * @param context - The current file and rule options supplied by the linter
-   * @returns Visitors for the supported JavaScript and TypeScript constructs
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['object-curly-newline']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // With 'always', both braces in `const o = { a }` are reported.
-   * ```
-   */
   create(context) {
     const { sourceCode } = context
     const isProtected = createDirectiveGuard(sourceCode)
@@ -249,6 +232,7 @@ export default defineTypedRule<Options>()({
         count >= minProperties ||
         (multiline && count > 0 && start.loc.start.line !== end.loc.end.line)
 
+      // When no condition forces breaks, either symmetric layout is valid.
       if (!needsBreaks && consistent && hasOpeningBreak === hasClosingBreak) {
         return
       }

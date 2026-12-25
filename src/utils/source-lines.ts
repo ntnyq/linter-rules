@@ -3,7 +3,8 @@ import { RE_LINE_TERMINATOR } from '../constants/index.ts'
 import type { TokenOrComment } from '../types/index.ts'
 
 /**
- * Counts line breaks in the gap between two tokens or comments.
+ * Counts line breaks between two tokens or comments in source order. Adjacent
+ * lines have one break. A blank line requires at least two.
  *
  * @param left - Last token or comment before the gap
  * @param right - First token or comment after the gap
@@ -20,10 +21,14 @@ export function getLineBreaksBetween(
  * Chooses the line ending for whitespace inserted by a fixer.
  *
  * @example
- *   import { getLineEnding } from './source-lines'
+ *   A mixed file uses its first line ending. A single line defaults to LF.
+ *
+ *   ```typescript
+ *   import { getLineEnding } from './source-lines.ts'
  *
  *   getLineEnding('a\r\nb\n') // => '\r\n'
  *   getLineEnding('a') // => '\n'
+ *   ```
  *
  * @param text - Source text of the file being fixed
  * @returns The first line terminator, or LF if the file has none
@@ -41,6 +46,7 @@ export function getLineEnding(text: string) {
  */
 function isDirective(comment: Comment) {
   if (comment.type === 'Line') {
+    // For triple-slash comments the parser leaves the third slash in value.
     return /^\/?\s*@ts-(?:expect-error|ignore)/u.test(comment.value)
   }
   // TypeScript only reads the last line of a block comment.
@@ -54,15 +60,16 @@ function isDirective(comment: Comment) {
  * comments when finding the target.
  *
  * @example
- *   import type { SourceCode } from '@oxlint/plugins'
- *   import { createDirectiveGuard } from './source-lines'
+ *   The rule context contains `// @ts-ignore\n\nmissing()`.
  *
- *   // Line 1 has a `@ts-ignore` directive, line 2 is blank and line 3 has code.
- *   declare const sourceCode: SourceCode
- *   const isProtected = createDirectiveGuard(sourceCode)
+ *   ```typescript
+ *   import { createDirectiveGuard } from './source-lines.ts'
+ *
+ *   const isProtected = createDirectiveGuard(context.sourceCode)
  *   isProtected(1) // => true
  *   isProtected(2) // => false
  *   isProtected(2, 3) // => true
+ *   ```
  *
  * @param sourceCode - Parsed file containing the proposed edits
  * @returns A predicate for an inclusive range of one-based line numbers.
@@ -86,6 +93,7 @@ export function createDirectiveGuard(sourceCode: SourceCode) {
         continue
       }
       targetLine = line + 1
+      // Source locations start at 1, while getLines() indexes from 0.
       while (
         targetLine <= lines.length &&
         /^\s*(?:\/\/|$)/u.test(lines[targetLine - 1]!)

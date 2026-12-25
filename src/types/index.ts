@@ -1,1 +1,6 @@
-export type { FunctionNode, InlineFunction, TokenOrComment } from './ast.ts'
+export type {
+  FunctionNode,
+  InlineFunction,
+  TokenOrComment,
+  TSExpressionWrapper,
+} from './ast.ts'

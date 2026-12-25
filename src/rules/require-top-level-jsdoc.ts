@@ -53,24 +53,6 @@ export default defineTypedRule({
         'JSDoc comments on top-level declarations must use multiline format.',
     },
   },
-  /**
-   * Visits only direct children of the program so nested declarations and
-   * members remain outside the rule's scope.
-   *
-   * @param context - Source file and diagnostic reporter from the linter
-   * @returns A visitor that checks each top-level declaration once
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['require-top-level-jsdoc']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // Program reports missingJsdoc for `export const timeout = 5000`.
-   * ```
-   */
   create(context) {
     const { sourceCode } = context
     const newline = getLineEnding(sourceCode.text)
@@ -96,6 +78,7 @@ export default defineTypedRule({
             continue
           }
 
+          // Look before the export keyword for the declaration’s JSDoc.
           const jsdoc = getDeclarationJsdoc(sourceCode, statement)
           if (!jsdoc) {
             context.report({ node: declaration, messageId: 'missingJsdoc' })

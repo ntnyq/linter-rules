@@ -75,6 +75,7 @@ function isValueDefinition(definition: Definition) {
   }
 
   if (definition.type === 'ImportBinding') {
+    // Type-only imports can mark the whole declaration or one specifier.
     return (
       (!definition.parent ||
         !('importKind' in definition.parent) ||
@@ -179,25 +180,6 @@ export default defineTypedRule<Options>()({
         "Binding '{{name}}' is not allowed in the {{scope}} scope of {{region}}.{{message}}",
     },
   },
-  /**
-   * Checks only restrictions applicable to the current script.
-   *
-   * @param context - File, parser services and restrictions from the linter
-   * @returns Visitors for namespaces and program scopes, or no visitors for
-   *   Vue documents and files without applicable restrictions
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['no-restricted-bindings']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // With restrictions: [{ names: ['error'] }], Program:exit reports
-   * // the top-level declaration in `const error = 1`.
-   * ```
-   */
   create(context) {
     // Oxlint exposes each Vue script as an isolated program without its tag.
     // Leave region-specific Vue checks to the Vue-aware ESLint rule.

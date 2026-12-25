@@ -62,6 +62,9 @@ const STATEMENT_TYPES = [
  */
 export type StatementType = (typeof STATEMENT_TYPES)[number]
 
+/**
+ * Distinguishes the program body from statement lists inside other nodes.
+ */
 type StatementScope = 'top-level' | 'nested'
 
 /**
@@ -413,24 +416,6 @@ export default defineTypedRule<Options>()({
       unexpectedBlankLine: 'Unexpected blank line before this statement.',
     },
   },
-  /**
-   * Checks each statement list after its nested blocks have been visited.
-   *
-   * @param context - The current file and rule options supplied by the linter
-   * @returns Exit listeners, or an empty object when no patterns are configured
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['padding-line-between-statements']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // With { blankLine: 'always', prev: '*', next: '*' }, Program:exit
-   * // reports the missing blank line before bar() in `foo(); bar()`.
-   * ```
-   */
   create(context) {
     const { options } = context
 
@@ -512,6 +497,7 @@ export default defineTypedRule<Options>()({
                 return null
               }
 
+              // Keep the first line ending and the final indentation.
               const replacement =
                 whitespace.slice(0, first.index + first[0].length) +
                 whitespace.slice(last.index + last[0].length)

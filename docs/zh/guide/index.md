@@ -8,6 +8,8 @@ description: 安装 @ntnyq/linter-rules，将插件注册到 ESLint 或 Oxlint�
 
 ## 安装 {#install}
 
+需要 Node.js `^22.19.0 || >=24`。项目可选用 ESLint `^10.0.0` 或 Oxlint `^1.94.0`，只需安装其中一种。
+
 在项目中将插件安装为开发依赖。
 
 ```sh

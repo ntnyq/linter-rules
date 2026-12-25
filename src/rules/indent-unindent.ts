@@ -171,23 +171,6 @@ export default defineTypedRule<Options>()({
         'Enforce consistent indentation in the {{tag}} tagged template.',
     },
   },
-  /**
-   * Checks literal templates with a configured identifier as their tag.
-   *
-   * @param context - Source file and indentation settings from the linter
-   * @returns A tagged template visitor, or no visitors for an invalid indent
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['indent-unindent']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // With defaults, the visitor expands unindent`hello` onto three lines.
-   * ```
-   */
   create(context) {
     const [{ indent = DEFAULT_INDENT, tags = DEFAULT_TAGS }] = context.options
     // Some hosts run plugins without validating the option schema.
@@ -200,6 +183,8 @@ export default defineTypedRule<Options>()({
 
     return {
       TaggedTemplateExpression(node) {
+        // An interpolation splits the template into multiple raw segments.
+        // Editing one segment alone could change their relative indentation.
         if (
           node.tag.type !== 'Identifier' ||
           !tags.includes(node.tag.name) ||

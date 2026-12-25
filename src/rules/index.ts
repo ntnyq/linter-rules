@@ -14,7 +14,9 @@ import returnObjectMultiline from './return-object-multiline.ts'
  * Public rules shared by both linters.
  */
 export const rules = {
-  /** Enforces naming conventions for const declarations. */
+  /**
+   * Enforces naming conventions for const declarations.
+   */
   'const-naming': constNaming,
   /**
    * Aligns tagged templates whose tags strip common indentation.

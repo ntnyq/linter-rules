@@ -95,6 +95,8 @@ function createLexicalBindingTracker(sourceCode: SourceCode) {
    * convert to a method.
    */
   function markLexicalBinding() {
+    // Nested arrows share the same lexical this. Converting any enclosing
+    // property arrow to a method would change what the inner arrow sees.
     lexicalScopeStack.at(-1)?.forEach(arrowFunction => {
       arrowsWithLexicalBindings.add(arrowFunction)
     })
@@ -452,24 +454,6 @@ export default defineTypedRule<Options>()({
         "Avoid an inline arrow function for '{{propertyName}}'; move it outside the object to preserve lexical bindings.",
     },
   },
-  /**
-   * Checks each property after traversing its value so the rule can account
-   * for any lexical bindings used by an arrow function.
-   *
-   * @param context - Linter context with the current file and rule options
-   * @returns Listeners that track lexical bindings and report inline functions
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['prefer-object-method-syntax']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // By default, Property:exit suggests `close() {}` for `close: () => {}`.
-   * ```
-   */
   create(context) {
     const [
       {

@@ -100,24 +100,6 @@ export default defineTypedRule<Options>()({
         'Require a blank line after the file header.',
     },
   },
-  /**
-   * Checks the gap between the file header and the next comment or token.
-   *
-   * @param context - Source file and header tags supplied by the linter
-   * @returns A program visitor that reports the first token or comment
-   *   after a header with insufficient spacing
-   *
-   * @example
-   *
-   * ```typescript
-   * import { plugin } from '@ntnyq/linter-rules'
-   *
-   * const rule = plugin.rules['prefer-newline-after-file-header']
-   * declare const context: Parameters<typeof rule.create>[0]
-   * const listeners = rule.create(context)
-   * // Program reports an import directly below an `@file` header.
-   * ```
-   */
   create(context) {
     const [{ tags: jsdocTags = FILE_HEADER_TAGS }] = context.options
     const { sourceCode } = context
@@ -137,6 +119,8 @@ export default defineTypedRule<Options>()({
           return
         }
 
+        // A second comment can document the first declaration. Insert the
+        // blank line before that comment to keep it with the declaration.
         const next = sourceCode.getTokenAfter(firstBlockComment, {
           includeComments: true,
         })

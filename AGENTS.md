@@ -50,3 +50,7 @@ For each public rule, use `runRuleTests` from `tests/helpers/runRuleTests.ts` to
 Use the `type: summary` style of the initial commit (`chore: init commit`), for example `feat: add return-object-multiline`.
 
 Target `main`. Describe the behavior change, link related issues, and list checks run. For autofix changes, include before-and-after code. Run `format:check`, `lint`, `typecheck`, `docs:typecheck`, `docs:build` and `test` with `pnpm run` in CI order before opening the PR. The test script already builds the plugin.
+
+## Rules
+
+When adding or modifying source code or dotenv files, follow the [comment guidelines](.agents/rules/comments.md) and use the global `$add-comments` skill.

@@ -8,6 +8,8 @@ description: Install @ntnyq/linter-rules, register it with ESLint or Oxlint and 
 
 ## Installation {#install}
 
+Use Node.js `^22.19.0 || >=24` with either ESLint `^10.0.0` or Oxlint `^1.94.0`. Only one linter is required.
+
 Install the plugin as a development dependency in your project.
 
 ```sh
