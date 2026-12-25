@@ -198,6 +198,9 @@ importers:
       oxlint-plugin-kit:
         specifier: ^0.2.0
         version: 0.2.0(oxlint@1.97.0)(vitest@5.1.2(@types/node@26.6.12)(vite@8.3.8(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+      uncase:
+        specifier: ^0.3.0
+        version: 0.3.0
     devDependencies:
       '@ntnyq/tsconfig':
         specifier: ^3.1.0
@@ -246,7 +249,7 @@ importers:
         version: 6.0.3
       vitepress:
         specifier: ^2.0.0-alpha.21
-        version: 2.0.0-alpha.21(@types/node@26.6.12)(jiti@2.7.0)(postcss@8.5.33)(typescript@6.0.3)(yaml@2.9.1)
+        version: 2.0.0-alpha.21(@types/node@26.6.12)(change-case@5.4.4)(jiti@2.7.0)(postcss@8.5.33)(typescript@6.0.3)(yaml@2.9.1)
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@6.0.3)
@@ -1371,6 +1374,9 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  change-case@5.4.4:
+    resolution: {integrity: sha512-HRQyTk2/YPEkt9TnUPbOpr64Uw3KOicFWPVBb+xiHvd6eBx/qPr9xqfBFDT8P2vWsvvz4jbEkfDe71W3VyNu2w==}
+
   changelogen@0.5.7:
     resolution: {integrity: sha512-cTZXBcJMl3pudE40WENOakXkcVtrbBpbkmSkM20NdRiUqa4+VYRdXdEsgQ0BNQ6JBE2YymTNWtPKVF7UCTN5+g==}
     hasBin: true
@@ -2221,6 +2227,9 @@ packages:
 
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
+
+  uncase@0.3.0:
+    resolution: {integrity: sha512-8CUer3k7QgMltjQidnNKSLAwGiZdtN4y5k+jEPk7kvLsUTG2SLfcVBoK7L2WD2rDFaGQIkWdaISuYHINMbLMqA==}
 
   unconfig-core@7.5.0:
     resolution: {integrity: sha512-Su3FauozOGP44ZmKdHy2oE6LPjk51M/TRRjHv2HNCWiDvfvCoxC2lno6jevMA91MYAdCdwP05QnWdWpSbncX/w==}
@@ -3125,12 +3134,13 @@ snapshots:
       '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@6.0.3))
       vue: 3.5.47(typescript@6.0.3)
 
-  '@vueuse/integrations@15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))':
+  '@vueuse/integrations@15.1.0(change-case@5.4.4)(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@6.0.3))
       '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@6.0.3))
       vue: 3.5.47(typescript@6.0.3)
     optionalDependencies:
+      change-case: 5.4.4
       focus-trap: 8.2.6
 
   '@vueuse/metadata@15.1.0': {}
@@ -3260,6 +3270,8 @@ snapshots:
   ccount@2.0.1: {}
 
   chai@6.3.0: {}
+
+  change-case@5.4.4: {}
 
   changelogen@0.5.7:
     dependencies:
@@ -4111,6 +4123,10 @@ snapshots:
 
   ufo@1.6.4: {}
 
+  uncase@0.3.0:
+    dependencies:
+      change-case: 5.4.4
+
   unconfig-core@7.5.0:
     dependencies:
       '@quansync/fs': 1.1.0
@@ -4180,7 +4196,7 @@ snapshots:
       jiti: 2.7.0
       yaml: 2.9.1
 
-  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(jiti@2.7.0)(postcss@8.5.33)(typescript@6.0.3)(yaml@2.9.1):
+  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(change-case@5.4.4)(jiti@2.7.0)(postcss@8.5.33)(typescript@6.0.3)(yaml@2.9.1):
     dependencies:
       '@docsearch/css': 4.7.1
       '@docsearch/js': 4.7.1
@@ -4192,7 +4208,7 @@ snapshots:
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.47
       '@vueuse/core': 15.1.0(vue@3.5.47(typescript@6.0.3))
-      '@vueuse/integrations': 15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))
+      '@vueuse/integrations': 15.1.0(change-case@5.4.4)(focus-trap@8.2.6)(vue@3.5.47(typescript@6.0.3))
       focus-trap: 8.2.6
       mark.js: 8.11.1
       minisearch: 7.2.0

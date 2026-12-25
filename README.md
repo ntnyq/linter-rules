@@ -60,6 +60,7 @@ export default [
 
 | Rule                                                                                                                               | Behavior                                                      |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [const-naming](https://github.com/ntnyq/linter-rules/blob/main/docs/rules/const-naming.md)                                         | Enforce const naming by scope and initializer.                |
 | [indent-unindent](https://github.com/ntnyq/linter-rules/blob/main/docs/rules/indent-unindent.md)                                   | Indent configured tagged templates.                           |
 | [no-bigint-syntax](https://github.com/ntnyq/linter-rules/blob/main/docs/rules/no-bigint-syntax.md)                                 | Disallow BigInt literals and `typeof` checks for bigint.      |
 | [no-explicit-void-return-type](https://github.com/ntnyq/linter-rules/blob/main/docs/rules/no-explicit-void-return-type.md)         | Check `void` and `Promise<void>` on function implementations. |

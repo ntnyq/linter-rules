@@ -33,6 +33,49 @@ const baseRules = {
 
 it.each([
   {
+    filename: 'Tags.tsx',
+    rules: { 'ntnyq/const-naming': 'error' } satisfies Linter.RulesRecord,
+    code: 'const Button = "button"; const view = <Button />',
+    output: 'const Button = "button"; const view = <Button />',
+    remaining: ["Expected constant 'Button' to be named 'BUTTON'."],
+  },
+  {
+    filename: 'api.d.ts',
+    rules: { 'ntnyq/const-naming': 'error' } satisfies Linter.RulesRecord,
+    code: 'const apiVersion = 1',
+    output: 'const apiVersion = 1',
+    remaining: [],
+  },
+  {
+    filename: 'conflict.ts',
+    rules: {
+      'ntnyq/const-naming': [
+        'error',
+        { conventions: [{ scope: 'all', format: 'CONSTANT_CASE' }] },
+      ],
+    } satisfies Linter.RulesRecord,
+    code: 'const foo = 1; function f(){ function g(){return foo} const Foo = 2; return g() }',
+    output:
+      'const FOO = 1; function f(){ function g(){return FOO} const Foo = 2; return g() }',
+    remaining: ["Expected constant 'Foo' to be named 'FOO'."],
+  },
+  {
+    filename: 'Template.vue',
+    rules: { 'ntnyq/const-naming': 'error' } satisfies Linter.RulesRecord,
+    code: '<script setup lang="ts">const foo = 1</script>\n<template>{{ foo }}</template>',
+    output:
+      '<script setup lang="ts">const foo = 1</script>\n<template>{{ foo }}</template>',
+    remaining: ["Expected constant 'foo' to be named 'FOO'."],
+  },
+  {
+    filename: 'constants.ts',
+    rules: { 'ntnyq/const-naming': 'error' } satisfies Linter.RulesRecord,
+    code: 'const maxCount: number = 10 as const\nconst options = { maxCount }\nfunction read() { return maxCount }',
+    output:
+      'const MAX_COUNT: number = 10 as const\nconst options = { maxCount: MAX_COUNT }\nfunction read() { return MAX_COUNT }',
+    remaining: [],
+  },
+  {
     filename: 'bigint.ts',
     rules: { 'ntnyq/no-bigint-syntax': 'error' } satisfies Linter.RulesRecord,
     code: "type Id = 9007199254740993n\nconst isId = typeof id === 'bigint'",
@@ -127,7 +170,7 @@ it.each([
       ? { parser: parserVue, parserOptions: { parser: parserTypeScript } }
       : { parser: parserTypeScript }
     const config = {
-      files: ['**/*.{ts,vue}'],
+      files: ['**/*.{ts,tsx,vue}'],
       languageOptions,
       plugins: { ntnyq: plugin },
       rules,

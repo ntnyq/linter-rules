@@ -1,3 +1,4 @@
+import constNaming from './const-naming.ts'
 import indentUnindent from './indent-unindent.ts'
 import noBigintSyntax from './no-bigint-syntax.ts'
 import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
@@ -13,6 +14,8 @@ import returnObjectMultiline from './return-object-multiline.ts'
  * Public rules shared by both linters.
  */
 export const rules = {
+  /** Enforces naming conventions for const declarations. */
+  'const-naming': constNaming,
   /**
    * Aligns tagged templates whose tags strip common indentation.
    */

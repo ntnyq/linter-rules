@@ -19,11 +19,12 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 
 ## Names and types {#bindings}
 
-| Rule                                                           | Behavior                                                                             | Fix                         |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------- |
-| [no-restricted-bindings](./no-restricted-bindings)             | Disallow selected names in matching scopes. Supply `restrictions` to start checking. | Manual rename               |
-| [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations |
-| [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                      |
+| Rule                                                           | Behavior                                                                             | Fix                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------ |
+| [const-naming](./const-naming)                                 | Enforce naming conventions for top-level literal constants by default.               | Rename bindings and references |
+| [no-restricted-bindings](./no-restricted-bindings)             | Disallow selected names in matching scopes. Supply `restrictions` to start checking. | Manual rename                  |
+| [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations    |
+| [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                         |
 
 ## Comments and layout {#spacing}
 
