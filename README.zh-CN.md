@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ntnyq/linter-rules/blob/main/docs/guide/index.md">英文文档</a> ·
-  <a href="https://github.com/ntnyq/linter-rules/blob/main/docs/zh/guide/index.md">简体中文文档</a> ·
+  <a href="https://linter-rules.ntnyq.dev/guide/">英文文档</a> (<a href="https://github.com/ntnyq/linter-rules/blob/main/docs/guide/index.md">GitHub</a>) ·
+  <a href="https://linter-rules.ntnyq.dev/zh/guide/">简体中文文档</a> (<a href="https://github.com/ntnyq/linter-rules/blob/main/docs/zh/guide/index.md">GitHub</a>) ·
   <a href="#规则">规则</a>
 </p>
 
@@ -76,19 +76,19 @@ export default [
 
 ## 规则
 
-| 规则                                                                                    | 行为                                                             |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [const-naming](./docs/zh/rules/const-naming.md)                                         | 默认检查以字面量初始化的顶层常量的命名。                         |
-| [indent-unindent](./docs/zh/rules/indent-unindent.md)                                   | 统一无插值表达式的标签模板的缩进。                               |
-| [no-bigint-syntax](./docs/zh/rules/no-bigint-syntax.md)                                 | 禁止使用 BigInt 字面量和针对 `bigint` 的 `typeof` 判断。         |
-| [no-explicit-void-return-type](./docs/zh/rules/no-explicit-void-return-type.md)         | 检查 TypeScript 函数实现中显式标注的 `void` 和 `Promise<void>`。 |
-| [no-restricted-bindings](./docs/zh/rules/no-restricted-bindings.md)                     | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            |
-| [object-curly-newline](./docs/zh/rules/object-curly-newline.md)                         | 要求花括号两侧的换行保持一致，也可按语法节点指定条件。           |
-| [padding-line-between-statements](./docs/zh/rules/padding-line-between-statements.md)   | 按相邻语句的类型控制空行。需要配置至少一组匹配条件。             |
-| [prefer-newline-after-file-header](./docs/zh/rules/prefer-newline-after-file-header.md) | 在含指定标签的文件头和首条语句之间保留空行。                     |
-| [prefer-object-method-syntax](./docs/zh/rules/prefer-object-method-syntax.md)           | 要求在对象字面量中使用方法简写。                                 |
-| [require-top-level-jsdoc](./docs/zh/rules/require-top-level-jsdoc.md)                   | 要求导出和未导出的顶层声明使用多行 JSDoc。                       |
-| [return-object-multiline](./docs/zh/rules/return-object-multiline.md)                   | 要求直接返回的对象中每个属性独占一行。                           |
+| 规则                                                                                                         | 行为                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [const-naming](https://linter-rules.ntnyq.dev/zh/rules/const-naming)                                         | 默认检查以字面量初始化的顶层常量的命名。                         |
+| [indent-unindent](https://linter-rules.ntnyq.dev/zh/rules/indent-unindent)                                   | 统一无插值表达式的标签模板的缩进。                               |
+| [no-bigint-syntax](https://linter-rules.ntnyq.dev/zh/rules/no-bigint-syntax)                                 | 禁止使用 BigInt 字面量和针对 `bigint` 的 `typeof` 判断。         |
+| [no-explicit-void-return-type](https://linter-rules.ntnyq.dev/zh/rules/no-explicit-void-return-type)         | 检查 TypeScript 函数实现中显式标注的 `void` 和 `Promise<void>`。 |
+| [no-restricted-bindings](https://linter-rules.ntnyq.dev/zh/rules/no-restricted-bindings)                     | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            |
+| [object-curly-newline](https://linter-rules.ntnyq.dev/zh/rules/object-curly-newline)                         | 要求花括号两侧的换行保持一致，也可按语法节点指定条件。           |
+| [padding-line-between-statements](https://linter-rules.ntnyq.dev/zh/rules/padding-line-between-statements)   | 按相邻语句的类型控制空行。需要配置至少一组匹配条件。             |
+| [prefer-newline-after-file-header](https://linter-rules.ntnyq.dev/zh/rules/prefer-newline-after-file-header) | 在含指定标签的文件头和首条语句之间保留空行。                     |
+| [prefer-object-method-syntax](https://linter-rules.ntnyq.dev/zh/rules/prefer-object-method-syntax)           | 要求在对象字面量中使用方法简写。                                 |
+| [require-top-level-jsdoc](https://linter-rules.ntnyq.dev/zh/rules/require-top-level-jsdoc)                   | 要求导出和未导出的顶层声明使用多行 JSDoc。                       |
+| [return-object-multiline](https://linter-rules.ntnyq.dev/zh/rules/return-object-multiline)                   | 要求直接返回的对象中每个属性独占一行。                           |
 
 ## 许可证
 
