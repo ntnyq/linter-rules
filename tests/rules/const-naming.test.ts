@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
 import type { Convention } from '../../src/rules/const-naming'
 import { runRuleTests } from '../helpers/runRuleTests'
 
@@ -277,5 +279,242 @@ runRuleTests('const-naming', {
       'const foo = 1; eval("foo")',
       'const foo = 1; function f(){return FOO}',
     ].map(code => ({ code, output: null, errors: [error] })),
+  ],
+})
+
+const esmatch = [
+  {
+    fix: false,
+    analysis: {
+      unresolved: 'dynamic',
+      constantPattern: '^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$',
+    },
+    conventions: [
+      { ...regexp, value: ['regexp', 'regexp-constructor'], static: true },
+      {
+        scope: 'all',
+        static: true,
+        valuePattern: '\\(\\?(?:[:=!]|<[=!])',
+        prefix: 'RE_',
+        format: 'CONSTANT_CASE',
+      },
+      { scope: 'all', mutated: true, format: 'camelCase' },
+      { scope: 'all', static: true, format: 'CONSTANT_CASE' },
+      { scope: 'all', static: false, format: 'camelCase' },
+    ] satisfies Convention[],
+  },
+]
+
+it.each(['', 'zh/'])(
+  'keeps the esmatch configuration in /%srules/ in sync',
+  locale => {
+    const page = readFileSync(
+      new URL(`../../docs/${locale}rules/const-naming.md`, import.meta.url),
+      'utf8',
+    )
+    const example = page
+      .split('{#esmatch}')[1]
+      ?.split('```json')[1]
+      ?.split('```')[0]
+    expect(JSON.parse(example ?? '')).toEqual({
+      'ntnyq/const-naming': ['error', ...esmatch],
+    })
+  },
+)
+
+function violation(
+  code: string,
+  name: string,
+  expected: string,
+  filename = 'input.js',
+) {
+  const column = code.indexOf('const ' + name) + 7
+  return {
+    code,
+    filename,
+    options: esmatch,
+    output: null,
+    errors: [{ ...error, column, data: { name, expected } }],
+  }
+}
+
+runRuleTests('const-naming', {
+  valid: [
+    'const RE_NAVIGATION = "(?!\\\\.{1,2}(?=/|$))"',
+    'const RE_PAIR = /abc/y; RE_PAIR.lastIndex = 1',
+    'const RE_FIELDS = new RegExp(FIELDS.join("|"))',
+    'const LIMIT = 8; const CAPACITY = LIMIT * 2',
+    'const defaults = {}; defaults.dot = true',
+    'const cache = []; cache.push("value")',
+    'const cache = new Map(); cache.set("key", 1)',
+    'const navigation = `(?!x${boundary})`',
+    'const result = match(input)',
+    'const pattern = new RegExp(options.source)',
+    'const FILES = ["src/**/*.ts", "a?.js"]',
+    'const { value } = options',
+    'let counter = 0',
+  ].map(code => ({ code, options: esmatch })),
+  invalid: [
+    violation('const RESULT = match(input)', 'RESULT', 'result'),
+    violation('const regex = RegExp("abc")', 'regex', 'RE_REGEX'),
+    violation(
+      'const config = Object.freeze({ dot: true })',
+      'config',
+      'CONFIG',
+    ),
+    violation('const text = "x".repeat(12)', 'text', 'TEXT'),
+    violation(
+      'const NAVIGATION = "(?!" + SOURCE + ")"',
+      'NAVIGATION',
+      'RE_NAVIGATION',
+    ),
+    violation('const CACHE = {}; CACHE.items.length = 0', 'CACHE', 'cache'),
+    violation(
+      'const cache = []; function f(cache) { cache.push(1) }',
+      'cache',
+      'CACHE',
+    ),
+    violation(
+      'const navigation = "(?!\\\\.{1,2}(?=/|$))"',
+      'navigation',
+      'RE_NAVIGATION',
+    ),
+    violation('const MIXED_RULE = /foo/', 'MIXED_RULE', 'RE_MIXED_RULE'),
+    violation('const PATTERN = new RegExp("abc")', 'PATTERN', 'RE_PATTERN'),
+    violation(
+      'function test() { const maxDepth = 32 }',
+      'maxDepth',
+      'MAX_DEPTH',
+    ),
+    violation('const maxLength = MAX_DEPTH * 2', 'maxLength', 'MAX_LENGTH'),
+    violation(
+      'const defaults = { dot: false } as const',
+      'defaults',
+      'DEFAULTS',
+      'options.ts',
+    ),
+    violation('const inputs = ["a", "b"]', 'inputs', 'INPUTS'),
+    violation('const CACHE = []; CACHE.unshift(1)', 'CACHE', 'cache'),
+    violation('const CACHE = new Map(); CACHE.set("key", 1)', 'CACHE', 'cache'),
+    violation('const SEP = options.windows ? "a" : "b"', 'SEP', 'sep'),
+  ],
+})
+
+const byInput = options(
+  { static: true, format: 'CONSTANT_CASE' },
+  { static: false, format: 'camelCase' },
+)
+const byWrite = options(
+  { mutated: true, format: 'camelCase' },
+  { mutated: false, format: 'CONSTANT_CASE' },
+)
+
+runRuleTests('const-naming', {
+  valid: [
+    { code: 'const _cycle = other, other = _cycle', options: byInput },
+    {
+      code: 'import { source } from "pkg"; const _unknown = source + missing',
+      options: byInput,
+    },
+    {
+      code: 'import { LIMIT } from "pkg"; const SIZE = LIMIT * 2',
+      options: esmatch,
+    },
+    {
+      code: 'const next = match("a"); const result = next || 0',
+      options: byInput,
+    },
+    {
+      code: 'function f(RegExp, Object) { const re = new RegExp("x"); const data = Object.freeze({}) }',
+      options: esmatch,
+    },
+    {
+      code: 'const A = [1], B = [...A, , 2], C = { ...{}, [1]: B }, D = !false ? C : null',
+      options: byInput,
+    },
+    { code: 'const RE_PAIR = /a/g; RE_PAIR.lastIndex++', options: byWrite },
+    {
+      code: 'const a = [], b = {}, c = {}, d = new Set(); function f(){ a["push"](1); b.x.y += 1; delete c.z; d.add(2) }',
+      options: byWrite,
+    },
+    {
+      code: 'const DATA = []; use(DATA); other[DATA] = true',
+      options: byWrite,
+    },
+    {
+      code: 'const a = get(), b = new Map(), c = RegExp("x")',
+      options: options({ value: 'dynamic', format: 'camelCase' }),
+    },
+    {
+      code: 'const x = "a".repeat(1e20)',
+      options: options({ valuePattern: 'a', prefix: 'X_' }),
+    },
+  ],
+  invalid: [
+    {
+      code: 'const max = 10; const LIMIT = max * 2; const MESSAGE = `Limit: ${LIMIT}`',
+      output:
+        'const MAX = 10; const LIMIT = MAX * 2; const MESSAGE = `Limit: ${LIMIT}`',
+      options: byInput,
+      errors: [error],
+    },
+    violation('const MAX = getMax(); const limit = MAX * 2', 'MAX', 'max'),
+    violation(
+      'const LIMIT = 1; function f(LIMIT) { const SIZE = LIMIT * 2 }',
+      'SIZE',
+      'size',
+    ),
+    violation(
+      'const CACHE = []; function f(){ CACHE!["push"](1) }',
+      'CACHE',
+      'cache',
+      'input.ts',
+    ),
+    {
+      code: 'const CACHE = {}; CACHE.reset()',
+      output: 'const cache = {}; cache.reset()',
+      options: [{ ...byWrite[0], analysis: { additionalMutators: ['reset'] } }],
+      errors: [error],
+    },
+    {
+      code: 'const DATA = new Set(); DATA[`add`](1)',
+      output: 'const data = new Set(); data[`add`](1)',
+      options: byWrite,
+      errors: [error],
+    },
+    {
+      code: 'const pattern = new RegExp("x")',
+      output: 'const RE_PATTERN = new RegExp("x")',
+      options: options({ ...regexp, value: 'regexp-constructor' }),
+      errors: [error],
+    },
+    {
+      code: 'const result = load()',
+      output: 'const RESULT = load()',
+      options: options({ value: 'call', format: 'CONSTANT_CASE' }),
+      errors: [error],
+    },
+    {
+      code: 'const map = new Map()',
+      output: 'const MAP = new Map()',
+      options: options({ value: 'new', format: 'CONSTANT_CASE' }),
+      errors: [error],
+    },
+    ...[
+      '"ur" + "l20"',
+      '`url${10 * 2}`',
+      '["ur", "l20"].join("")',
+      '"url" + "20".repeat(1)',
+      '("url20" as const) satisfies string',
+    ].map(expr => ({
+      code: 'const path = ' + expr,
+      output: 'const URL_PATH = ' + expr,
+      options: options({
+        valuePattern: '^url20$',
+        format: 'CONSTANT_CASE',
+        prefix: 'URL_',
+      }),
+      errors: [error],
+    })),
   ],
 })

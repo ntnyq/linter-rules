@@ -1,4 +1,4 @@
-import type { ESTree, Scope, Variable } from '@oxlint/plugins'
+import type { ESTree, Scope, SourceCode, Variable } from '@oxlint/plugins'
 import { defineTypedRule } from 'oxlint-plugin-kit'
 import { getCaseConverter } from 'uncase'
 import {
@@ -24,6 +24,9 @@ const VALUE_TYPES = [
   'array',
   'object',
   'function',
+  'call',
+  'new',
+  'regexp-constructor',
 ] as const
 
 /**
@@ -47,7 +50,7 @@ type Format = (typeof NAMING_FORMATS)[number]
 type Value = (typeof VALUE_TYPES)[number]
 
 /**
- * Naming requirements for declarations matching both scope and value.
+ * Naming requirements for declarations matching all supplied selectors.
  * Specify at least one of `format`, `prefix`, `suffix` or `pattern`.
  */
 export interface Convention {
@@ -63,6 +66,18 @@ export interface Convention {
    * @default 'all'
    */
   value?: Value | readonly Value[]
+  /**
+   * Require static or runtime inputs. Unknown inputs match neither.
+   */
+  static?: boolean
+  /**
+   * Match the presence or absence of detected writes to the value.
+   */
+  mutated?: boolean
+  /**
+   * Unicode regular expression tested against string content.
+   */
+  valuePattern?: string
   /**
    * Case convention for the base name. Omit to preserve its case.
    */
@@ -98,7 +113,9 @@ export interface Convention {
  *
  * @default [{ conventions: DEFAULT_CONVENTIONS, fix: true }]
  */
-export type Options = [{ conventions?: Convention[]; fix?: boolean }]
+export type Options = [
+  { conventions?: Convention[]; fix?: boolean; analysis?: Analysis },
+]
 
 /**
  * Require CONSTANT_CASE for top-level literals when conventions are omitted.
@@ -106,6 +123,452 @@ export type Options = [{ conventions?: Convention[]; fix?: boolean }]
 const DEFAULT_CONVENTIONS: Convention[] = [
   { value: 'literal', format: 'CONSTANT_CASE' },
 ]
+
+/**
+ * Optional hints for identifiers without a local initializer and custom APIs.
+ */
+interface Analysis {
+  /**
+   * Classification of imports and unresolved names after constantPattern.
+   * @default 'unknown'
+   */
+  unresolved?: 'unknown' | 'dynamic'
+  /**
+   * Treat matching imports and unresolved names as static inputs.
+   */
+  constantPattern?: string
+  /**
+   * Additional method names treated as writes to the receiver.
+   * @default []
+   */
+  additionalMutators?: readonly string[]
+}
+
+/**
+ * Methods that modify arrays, maps or sets in place.
+ */
+const MUTATORS = [
+  'add',
+  'clear',
+  'copyWithin',
+  'delete',
+  'fill',
+  'pop',
+  'push',
+  'reverse',
+  'set',
+  'shift',
+  'sort',
+  'splice',
+  'unshift',
+]
+
+/**
+ * Remove type-only syntax before inspecting a receiver or callee.
+ * @param node - Possibly wrapped expression
+ * @returns The underlying runtime node
+ */
+function unwrap(node: ESTree.Node): ESTree.Node {
+  while (isTSExpressionWrapper(node)) {
+    node = node.expression
+  }
+  return node
+}
+
+/**
+ * Read a method name without evaluating a computed key.
+ * @param node - Member access
+ * @returns The known property name, if available
+ */
+function memberName(node: ESTree.MemberExpression) {
+  if (!node.computed) {
+    return node.property.name
+  }
+  const key = unwrap(node.property)
+  if (key.type === 'Literal' && typeof key.value === 'string') {
+    return key.value
+  }
+  if (key.type === 'TemplateLiteral' && !key.expressions.length) {
+    return key.quasis[0]?.value.cooked
+  }
+  return undefined
+}
+
+/**
+ * Follow only the receiver side of a member chain, including optional calls.
+ * @param node - Reference to the binding
+ * @param mutators - Methods known to change their receiver
+ * @param regexp - Ignore writes to a regular expression's matching cursor
+ * @returns Whether the reference writes to the value
+ */
+function writesValue(
+  node: ESTree.Node,
+  mutators: Set<string>,
+  regexp: boolean,
+) {
+  let member: ESTree.MemberExpression | undefined
+  while (node.parent) {
+    const parent = node.parent
+    if (parent.type === 'MemberExpression' && parent.object === node) {
+      member = parent
+    } else if (
+      !isTSExpressionWrapper(parent) &&
+      parent.type !== 'ChainExpression'
+    ) {
+      if (!member) {
+        return false
+      }
+      const key = memberName(member)
+      if (parent.type === 'CallExpression') {
+        return parent.callee === node && key != null && mutators.has(key)
+      }
+      return (
+        !(regexp && key === 'lastIndex') &&
+        ((parent.type === 'AssignmentExpression' && parent.left === node) ||
+          parent.type === 'UpdateExpression' ||
+          (parent.type === 'UnaryExpression' && parent.operator === 'delete'))
+      )
+    }
+    node = parent
+  }
+  return false
+}
+
+/**
+ * A missing fixed flag denotes an unresolved input or a cycle.
+ * Keep known text separate from partial fragments to avoid matching across gaps.
+ */
+interface Result {
+  /**
+   * Whether all inputs are static, when known.
+   */
+  fixed?: boolean
+  /**
+   * Exact primitive available for interpolation or concatenation.
+   */
+  value?: string | number | boolean | bigint | null
+  /**
+   * Known portions of a string with unresolved substitutions.
+   */
+  fragments?: string[]
+  /**
+   * Primitive array elements available for a bounded join.
+   */
+  elements?: string[]
+}
+
+/**
+ * Bound text expansion for repeated strings and chains of doubled constants.
+ */
+const MAX_TEXT_LENGTH = 65536
+
+/**
+ * Combine dependencies, giving a known runtime input priority over unknowns.
+ * @param inputs - Operands, properties or arguments
+ * @returns Classification without an inferred value
+ */
+function combine(inputs: Result[]): Result {
+  if (inputs.some(input => input.fixed === false)) {
+    return { fixed: false }
+  }
+  return inputs.every(input => input.fixed) ? { fixed: true } : {}
+}
+
+/**
+ * Assemble exact text when possible and retain independent known parts otherwise.
+ * @param parts - Template components or string operands
+ * @returns Classification and bounded string content
+ */
+function concatenate(parts: Result[]): Result {
+  const result = combine(parts)
+  const fragments: string[] = []
+  let length = 0
+  for (const part of parts) {
+    const chunks =
+      part.value === undefined ? (part.fragments ?? []) : [String(part.value)]
+    for (const chunk of chunks) {
+      length += chunk.length
+      if (length > MAX_TEXT_LENGTH) {
+        return result
+      }
+      if (chunk) {
+        fragments.push(chunk)
+      }
+    }
+  }
+  return parts.every(part => part.value !== undefined)
+    ? { ...result, value: fragments.join('') }
+    : { ...result, fragments }
+}
+
+/**
+ * Resolve lexical bindings and cache their analysis for one file.
+ * @param sourceCode - Scope lookup supplied by the linter
+ * @param trackText - Collect string content only for valuePattern selectors
+ * @param options - External name and mutation hints
+ * @returns Independent expression, constructor and write checks
+ */
+function createAnalysis(
+  sourceCode: SourceCode,
+  trackText: boolean,
+  options: Analysis = {},
+) {
+  const constants =
+    options.constantPattern === undefined
+      ? undefined
+      : new RegExp(options.constantPattern, 'u')
+  const mutators = new Set([...MUTATORS, ...(options.additionalMutators ?? [])])
+  const cache = new Map<Variable, Result>()
+  const mutations = new Map<Variable, boolean>()
+
+  function resolve(node: Extract<ESTree.Node, { type: 'Identifier' }>) {
+    let scope: Scope | null = sourceCode.getScope(node)
+    while (scope) {
+      const variable = scope.set.get(node.name)
+      if (variable) {
+        return variable
+      }
+      scope = scope.upper
+    }
+    return undefined
+  }
+
+  function builtin(node: ESTree.Node, name: string) {
+    return (
+      node.type === 'Identifier' &&
+      node.name === name &&
+      !resolve(node)?.defs.length
+    )
+  }
+
+  function isRegExp(node: ESTree.Node) {
+    node = unwrap(node)
+    return (
+      (node.type === 'CallExpression' || node.type === 'NewExpression') &&
+      builtin(unwrap(node.callee), 'RegExp')
+    )
+  }
+
+  function mutated(variable: Variable, init: ESTree.Node) {
+    let changed = mutations.get(variable)
+    if (changed === undefined) {
+      const node = unwrap(init)
+      const regexp =
+        (node.type === 'Literal' && 'regex' in node) || isRegExp(node)
+      changed = variable.references.some(ref =>
+        writesValue(ref.identifier, mutators, regexp),
+      )
+      mutations.set(variable, changed)
+    }
+    return changed
+  }
+
+  function identifier(
+    node: Extract<ESTree.Node, { type: 'Identifier' }>,
+  ): Result {
+    const variable = resolve(node)
+    const definition = variable?.defs[0]
+    if (!variable || !definition || definition.type === 'ImportBinding') {
+      if (
+        (!definition && node.name === 'undefined') ||
+        constants?.test(node.name)
+      ) {
+        return { fixed: true }
+      }
+      return options.unresolved === 'dynamic' ? { fixed: false } : {}
+    }
+    const declaration = definition.node
+    if (
+      declaration.type !== 'VariableDeclarator' ||
+      definition.parent?.type !== 'VariableDeclaration' ||
+      definition.parent.kind !== 'const' ||
+      declaration.id.type !== 'Identifier' ||
+      !declaration.init
+    ) {
+      return { fixed: false }
+    }
+    const cached = cache.get(variable)
+    if (cached) {
+      return cached
+    }
+    // A recursive reference sees an unknown value until analysis completes.
+    cache.set(variable, {})
+    const result = mutated(variable, declaration.init)
+      ? { fixed: false }
+      : evaluate(declaration.init)
+    cache.set(variable, result)
+    return result
+  }
+
+  function call(node: ESTree.CallExpression | ESTree.NewExpression): Result {
+    const callee = unwrap(node.callee)
+    if (isRegExp(node)) {
+      return combine(node.arguments.map(evaluate))
+    }
+    if (node.type === 'CallExpression' && callee.type === 'MemberExpression') {
+      const method = memberName(callee)
+      const receiver = unwrap(callee.object)
+      if (method === 'freeze' && builtin(receiver, 'Object')) {
+        return combine(node.arguments.map(evaluate))
+      }
+      if (method === 'join' || method === 'repeat') {
+        const base = evaluate(receiver)
+        const args = node.arguments.map(evaluate)
+        const result = combine([base, ...args])
+        if (!trackText) {
+          return result
+        }
+        const argument = args[0]?.value
+        if (
+          method === 'join' &&
+          base.elements &&
+          (!args.length || argument !== undefined)
+        ) {
+          const separator = args.length ? String(argument) : ','
+          const size = base.elements.reduce((sum, item) => sum + item.length, 0)
+          if (
+            size + separator.length * (base.elements.length - 1) <=
+            MAX_TEXT_LENGTH
+          ) {
+            result.value = base.elements.join(separator)
+          }
+        }
+        const count = argument
+        if (
+          method === 'repeat' &&
+          typeof base.value === 'string' &&
+          typeof count === 'number' &&
+          Number.isSafeInteger(count) &&
+          count >= 0 &&
+          count <= MAX_TEXT_LENGTH &&
+          base.value.length * count <= MAX_TEXT_LENGTH
+        ) {
+          result.value = base.value.repeat(count)
+        }
+        return result
+      }
+    }
+    return { fixed: false }
+  }
+
+  // Stop after 256 nested expressions to bound stack use on forward references.
+  let depth = 0
+  function evaluate(expression: ESTree.Node): Result {
+    if (depth >= 256) {
+      return {}
+    }
+    depth++
+    const result = evaluateNode(expression)
+    depth--
+    return result
+  }
+
+  function evaluateNode(expression: ESTree.Node): Result {
+    const node = unwrap(expression)
+    switch (node.type) {
+      case 'Literal':
+        return !trackText || 'regex' in node
+          ? { fixed: true }
+          : { fixed: true, value: node.value }
+      case 'Identifier':
+        return identifier(node)
+      case 'SpreadElement':
+        return evaluate(node.argument)
+      case 'UnaryExpression': {
+        const input = evaluate(node.argument)
+        if (
+          typeof input.value === 'number' &&
+          (node.operator === '-' || node.operator === '+')
+        ) {
+          return {
+            fixed: true,
+            value: node.operator === '-' ? -input.value : input.value,
+          }
+        }
+        return combine([input])
+      }
+      case 'BinaryExpression':
+      case 'LogicalExpression': {
+        const left = evaluate(node.left)
+        const right = evaluate(node.right)
+        if (typeof left.value === 'number' && typeof right.value === 'number') {
+          const a = left.value
+          const b = right.value
+          switch (node.operator) {
+            case '+':
+              return { fixed: true, value: a + b }
+            case '-':
+              return { fixed: true, value: a - b }
+            case '*':
+              return { fixed: true, value: a * b }
+            case '/':
+              return { fixed: true, value: a / b }
+            case '%':
+              return { fixed: true, value: a % b }
+            case '**':
+              return { fixed: true, value: a ** b }
+          }
+        }
+        if (
+          node.operator === '+' &&
+          (typeof left.value === 'string' ||
+            typeof right.value === 'string' ||
+            left.fragments ||
+            right.fragments)
+        ) {
+          return concatenate([left, right])
+        }
+        return combine([left, right])
+      }
+      case 'ConditionalExpression':
+        return combine(
+          [node.test, node.consequent, node.alternate].map(evaluate),
+        )
+      case 'TemplateLiteral': {
+        const parts: Result[] = []
+        for (const [index, quasi] of node.quasis.entries()) {
+          parts.push({ fixed: true, value: quasi.value.cooked })
+          const substitution = node.expressions[index]
+          if (substitution) {
+            parts.push(evaluate(substitution))
+          }
+        }
+        return trackText ? concatenate(parts) : combine(parts)
+      }
+      case 'ArrayExpression': {
+        const items = node.elements.map(item =>
+          item ? evaluate(item) : { fixed: true, value: null },
+        )
+        const result = combine(items)
+        if (
+          trackText &&
+          items.every(item => item.value !== undefined) &&
+          !node.elements.some(item => item?.type === 'SpreadElement')
+        ) {
+          result.elements = items.map(item => String(item.value ?? ''))
+        }
+        return result
+      }
+      case 'ObjectExpression':
+        return combine(
+          node.properties.map(item => {
+            if (item.type === 'SpreadElement') {
+              return evaluate(item.argument)
+            }
+            const value = evaluate(item.value)
+            return item.computed ? combine([evaluate(item.key), value]) : value
+          }),
+        )
+      case 'NewExpression':
+      case 'CallExpression':
+        return call(node)
+      default:
+        return { fixed: false }
+    }
+  }
+
+  return { evaluate, isRegExp, mutated }
+}
 
 /**
  * Classify the initializer without evaluating expressions or inferring types.
@@ -147,6 +610,10 @@ function classifyInitializer(node: ESTree.Expression): Value {
       }
       return 'dynamic'
     }
+    case 'CallExpression':
+      return 'call'
+    case 'NewExpression':
+      return 'new'
     case 'ArrayExpression':
       return 'array'
     case 'ObjectExpression':
@@ -168,6 +635,9 @@ function classifyInitializer(node: ESTree.Expression): Value {
 function compileNamingConvention({
   scope = 'top-level',
   value = 'all',
+  static: fixed,
+  mutated,
+  valuePattern,
   format,
   prefix = '',
   suffix = '',
@@ -230,18 +700,28 @@ function compileNamingConvention({
      * @param depth - Lexical scope of the declaration
      * @param type - Initializer category, such as `regexp`
      * @param group - Corresponding `literal` or `dynamic` group
-     * @returns Whether this convention applies before name exclusions
+     * @param constructor - Whether a RegExp constructor was requested and found
+     * @returns Whether the scope and initializer selectors match
      */
     matchesDeclaration(
       depth: 'top-level' | 'nested',
       type: Value,
       group: Value,
+      constructor: boolean,
     ) {
       return (
         (scope === 'all' || scope === depth) &&
-        (types.includes('all') || types.includes(type) || types.includes(group))
+        (constructor ||
+          types.includes('all') ||
+          types.includes(type) ||
+          types.includes(group))
       )
     },
+    fixed,
+    mutated,
+    constructorSelector: types.includes('regexp-constructor'),
+    content:
+      valuePattern === undefined ? undefined : new RegExp(valuePattern, 'u'),
     formatConstantName,
     requiredPattern,
     ignoredPattern,
@@ -397,6 +877,19 @@ export default defineTypedRule<Options>()({
         type: 'object',
         properties: {
           fix: { type: 'boolean' },
+          analysis: {
+            type: 'object',
+            properties: {
+              unresolved: { enum: ['unknown', 'dynamic'] },
+              constantPattern: { type: 'string' },
+              additionalMutators: {
+                type: 'array',
+                items: { type: 'string', minLength: 1 },
+                uniqueItems: true,
+              },
+            },
+            additionalProperties: false,
+          },
           conventions: {
             type: 'array',
             items: {
@@ -414,6 +907,9 @@ export default defineTypedRule<Options>()({
                     },
                   ],
                 },
+                static: { type: 'boolean' },
+                mutated: { type: 'boolean' },
+                valuePattern: { type: 'string' },
                 format: { enum: [...NAMING_FORMATS] },
                 prefix: { type: 'string', minLength: 1 },
                 suffix: { type: 'string', minLength: 1 },
@@ -442,13 +938,25 @@ export default defineTypedRule<Options>()({
   },
   create(context) {
     const { sourceCode } = context
-    const { conventions = DEFAULT_CONVENTIONS, fix = true } =
-      context.options[0] ?? {}
+    const {
+      conventions = DEFAULT_CONVENTIONS,
+      fix = true,
+      analysis,
+    } = context.options[0] ?? {}
     // Ambient constants may have literal initializers but no runtime binding.
     if (!conventions.length || /\.d\.[cm]?ts$/iu.test(context.filename)) {
       return {}
     }
     const rules = conventions.map(compileNamingConvention)
+    // Legacy selectors only inspect syntax and need no reference analysis.
+    let analyzer: ReturnType<typeof createAnalysis> | undefined
+    function getAnalysis() {
+      return (analyzer ??= createAnalysis(
+        sourceCode,
+        rules.some(rule => rule.content),
+        analysis,
+      ))
+    }
     // Nested declarations inherit the ambient context of a declared module.
     let ambientDepth = 0
     const reservedNamesByScope = new Map<Scope, Set<string>>()
@@ -482,15 +990,53 @@ export default defineTypedRule<Options>()({
           return
         }
         const { name } = node.id
+        const { init } = node
         const scope = sourceCode.getScope(node)
         const depth = scope.block.type === 'Program' ? 'top-level' : 'nested'
-        const type = classifyInitializer(node.init)
-        const group = ['array', 'object', 'function', 'dynamic'].includes(type)
+        const type = classifyInitializer(init)
+        const group = [
+          'array',
+          'object',
+          'function',
+          'dynamic',
+          'call',
+          'new',
+        ].includes(type)
           ? 'dynamic'
           : 'literal'
-        const rule = rules.find(item =>
-          item.matchesDeclaration(depth, type, group),
-        )
+        let result: Result | undefined
+        const rule = rules.find(item => {
+          const constructor =
+            item.constructorSelector &&
+            (type === 'call' || type === 'new') &&
+            getAnalysis().isRegExp(init)
+          if (!item.matchesDeclaration(depth, type, group, constructor)) {
+            return false
+          }
+          if (item.mutated !== undefined) {
+            const variable = scope.set.get(name)
+            if (
+              !variable ||
+              getAnalysis().mutated(variable, init) !== item.mutated
+            ) {
+              return false
+            }
+          }
+          if (item.fixed === undefined && !item.content) {
+            return true
+          }
+          result ??= getAnalysis().evaluate(init)
+          if (item.fixed !== undefined && item.fixed !== result.fixed) {
+            return false
+          }
+          const pattern = item.content
+          return (
+            !pattern ||
+            (typeof result.value === 'string'
+              ? pattern.test(result.value)
+              : result.fragments?.some(part => pattern.test(part)))
+          )
+        })
         if (!rule || rule.ignoredPattern?.test(name)) {
           return
         }

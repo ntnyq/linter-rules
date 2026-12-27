@@ -29,7 +29,7 @@ description: 根据词法作用域和初始化表达式检查 const 声明的命
 
 `fix` 默认为 `true`，设为 `false` 时只报告问题。`conventions` 默认只包含一项 `{ "value": "literal", "format": "CONSTANT_CASE" }`。
 
-自定义列表会替换默认配置。规则按顺序采用第一项同时匹配作用域和初始化值的配置，跳过未匹配的声明。空列表会停用所有检查。每项配置至少需要指定 `format`、`prefix`、`suffix`、`pattern` 中的一项。
+自定义列表会替换默认配置。规则按顺序采用第一项满足全部匹配条件的配置，跳过未匹配的声明。空列表会停用所有检查。每项配置至少需要指定 `format`、`prefix`、`suffix`、`pattern` 中的一项。
 
 | 字段               | 行为                                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ description: 根据词法作用域和初始化表达式检查 const 声明的命
 规则依据语法分类，分类前会剥离 TypeScript 类型断言、`as const`、`satisfies` 和非空断言。
 
 - `literal` 包含 `string`、`number`、`bigint`、`boolean`、`null` 和 `regexp`。无插值的模板字符串、`-1`、`-1n` 和 `/foo/u` 均属于此类。
-- `dynamic` 包含 `array`、`object`、`function`（含箭头函数）和其他表达式，例如标识符、函数调用、`1 + 2`、带插值的模板字符串和 `new RegExp('foo')`。规则不对成员求值。
+- `dynamic` 包含 `array`、`object`、`function`（含箭头函数）和其他表达式，例如标识符、函数调用、`1 + 2`、带插值的模板字符串和 `new RegExp('foo')`。`call` 匹配函数调用，`new` 匹配构造表达式，两者均保留在 `dynamic` 中。内置 `RegExp` 未被遮蔽时，`regexp-constructor` 同时匹配 `RegExp(...)` 和 `new RegExp(...)`。
 
 ### 多项配置 {#examples}
 
@@ -73,6 +73,71 @@ description: 根据词法作用域和初始化表达式检查 const 声明的命
 ```
 
 对于正则字面量，`lineBreak`、`reLineBreak` 和 `RE_lineBreak` 均修复为 `RE_LINE_BREAK`。`RE_SPACE` 缺少第二个单词，需要手动重命名。
+
+### 可选分析 {#analysis}
+
+每项命名约定可以组合以下条件，所有指定条件都满足时才生效。省略这些条件时，规则沿用原有的语法分类。
+
+- `static: true` 匹配由静态数据构成的初始化表达式。规则按作用域解析同文件的 `const` 引用，变量命名错误不影响判断。支持一元、二元、逻辑和条件表达式、模板插值、数组、对象、计算属性名和展开元素。规则还识别未被遮蔽的内置 `RegExp` 和 `Object.freeze`，以及名为 `repeat` 和 `join` 的方法。
+- `static: false` 匹配依赖运行时数据的表达式，包括参数、成员读取、对已修改集合的引用及其他函数调用或构造表达式。循环引用等结果未知的表达式本身不匹配这两个布尔值，规则会继续尝试后续配置。
+- `mutated` 根据是否检测到写操作匹配，`true` 表示有，`false` 表示无。规则识别嵌套属性赋值、自增、自减、`delete` 以及 `add`、`clear`、`copyWithin`、`delete`、`fill`、`pop`、`push`、`reverse`、`set`、`shift`、`sort`、`splice`、`unshift` 方法调用。检测范围包括嵌套函数中的直接引用和用字符串指定的方法名。规则忽略正则对象的 `lastIndex` 写入，不追踪通过别名或函数传参发生的修改。
+- `valuePattern` 使用带 `u` 标志的正则表达式匹配字符串内容。规则合并已知的 `+` 拼接结果和模板插值，支持简单的 `join` 和 `repeat` 调用。无法确定完整内容时，分别匹配已知片段。与 `static: true` 组合可排除运行时插值。生成的文本长度上限为 65,536 个 UTF-16 码元。
+
+在与 `conventions` 同级的 `analysis` 中配置整个文件的分析方式。
+
+| 字段                 | 行为                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `constantPattern`    | 将匹配该 Unicode 正则表达式的导入名称和未解析名称视为静态输入。优先使用本地定义。 |
+| `unresolved`         | 其他导入名称和未解析名称默认为 `unknown`。设为 `dynamic` 时视为运行时输入。       |
+| `additionalMutators` | 补充修改接收对象的方法名，例如 `["append", "reset"]`，默认为 `[]`。               |
+
+### esmatch 命名约定 {#esmatch}
+
+先匹配正则表达式和包含分组语法的静态字符串，再检查写操作。空数组的初始化表达式属于静态值，后续调用 `push` 的数组需要优先匹配写操作。示例依赖外部常量的命名方式，因此关闭自动修复。
+
+```json
+{
+  "ntnyq/const-naming": [
+    "error",
+    {
+      "fix": false,
+      "analysis": {
+        "unresolved": "dynamic",
+        "constantPattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"
+      },
+      "conventions": [
+        {
+          "scope": "all",
+          "value": ["regexp", "regexp-constructor"],
+          "static": true,
+          "prefix": "RE_",
+          "format": "CONSTANT_CASE"
+        },
+        {
+          "scope": "all",
+          "static": true,
+          "valuePattern": "\\(\\?(?:[:=!]|<[=!])",
+          "prefix": "RE_",
+          "format": "CONSTANT_CASE"
+        },
+        { "scope": "all", "mutated": true, "format": "camelCase" },
+        { "scope": "all", "static": true, "format": "CONSTANT_CASE" },
+        { "scope": "all", "static": false, "format": "camelCase" }
+      ]
+    }
+  ]
+}
+```
+
+```ts
+const RE_FIELDS = new RegExp(FIELDS.join('|'))
+const RE_NAVIGATION = '(?!' + SOURCE + ')'
+const CAPACITY = MAX_DEPTH * 2
+const FILES = ['src/**/*.ts', 'a?.js']
+const cache = []
+cache['push']('value')
+const result = match(input)
+```
 
 ## 自动修复 {#fix}
 
