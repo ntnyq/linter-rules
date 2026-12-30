@@ -25,7 +25,7 @@ pnpm add -D eslint@10
 ```
 
 ```sh [Oxlint]
-pnpm add -D oxlint@1.99.0
+pnpm add -D oxlint@1.100.0
 ```
 
 :::
