@@ -5,6 +5,7 @@ import {
   getLineBreaksBetween,
   getLineEnding,
   getRuleDocsUrl,
+  isTSExpressionWrapper,
 } from '../utils/index.ts'
 
 /**
@@ -36,6 +37,18 @@ type Conditions = {
    */
   multiline?: boolean
   /**
+   * Require breaks in nonempty objects on either side of a nested object property.
+   *
+   * @default false
+   */
+  nested?: boolean
+  /**
+   * Require breaks in nonempty object literals used as array elements.
+   *
+   * @default false
+   */
+  arrayElement?: boolean
+  /**
    * Allow breaks on both sides or neither when no other condition applies.
    * This defaults to true only when the entire setting is omitted.
    *
@@ -60,6 +73,8 @@ const settingSchema = {
       properties: {
         minProperties: { type: 'integer', minimum: 0 },
         multiline: { type: 'boolean' },
+        nested: { type: 'boolean' },
+        arrayElement: { type: 'boolean' },
         consistent: { type: 'boolean' },
       },
       minProperties: 1,
@@ -83,7 +98,7 @@ const nodeSchemas = {
 }
 
 /**
- * Per-construct settings. Omitted constructs keep `{ consistent: true }`.
+ * Per-construct settings. Omitted constructs keep their respective defaults.
  */
 type NodeSettings = Partial<Record<keyof typeof nodeSchemas, Setting>>
 
@@ -128,9 +143,16 @@ function normalize(setting: Setting = { consistent: true }): Conditions {
  * @param options - The optional shared or per-construct setting
  * @returns A lookup for the conditions that apply to each configuration key
  */
-function resolveSettings(options: Options[0]) {
-  if (options && isNodeSettings(options)) {
-    return (key: keyof NodeSettings) => normalize(options[key])
+function resolveSettings(
+  options: Options[0],
+): (key: keyof NodeSettings) => Conditions {
+  if (!options || isNodeSettings(options)) {
+    return (key: keyof NodeSettings) => {
+      if (key === 'ObjectExpression' && !options?.ObjectExpression) {
+        return { minProperties: 1 }
+      }
+      return normalize(options?.[key])
+    }
   }
   const setting = normalize(options)
   return () => setting
@@ -179,6 +201,48 @@ export default defineTypedRule<Options>()({
     const getSetting = resolveSettings(context.options[0])
     const newline = getLineEnding(sourceCode.text)
 
+    const { nested, arrayElement } = getSetting('ObjectExpression')
+
+    /**
+     * Children are checked on exit before their enclosing objects. Even an
+     * empty child can require breaks in its nonempty parent.
+     */
+    const containers = new WeakSet<ESTree.ObjectExpression>()
+
+    /**
+     * Match literal nesting through arrays and type-only wrappers. Calls and
+     * function bodies start independent expressions.
+     *
+     * @param node - Object literal being checked on exit
+     * @returns Whether a structural condition requires breaks
+     */
+    function matchesStructure(node: ESTree.ObjectExpression) {
+      let child: ESTree.Node = node
+      while (isTSExpressionWrapper(child.parent)) {
+        child = child.parent
+      }
+      const element = arrayElement && child.parent.type === 'ArrayExpression'
+      if (!nested) {
+        return element
+      }
+      while (
+        child.parent.type === 'ArrayExpression' ||
+        isTSExpressionWrapper(child.parent)
+      ) {
+        child = child.parent
+      }
+      const parent = child.parent
+      if (
+        ((parent.type === 'Property' && parent.value === child) ||
+          parent.type === 'SpreadElement') &&
+        parent.parent.type === 'ObjectExpression'
+      ) {
+        containers.add(parent.parent)
+        return true
+      }
+      return element || containers.has(node)
+    }
+
     /**
      * Locates the closing brace of the member list being checked.
      *
@@ -210,6 +274,11 @@ export default defineTypedRule<Options>()({
      * @param count - Number of members inside the braces, excluding comments
      */
     function check(node: BracedNode, count: number) {
+      const structureRequiresBreaks =
+        node.type === 'ObjectExpression' &&
+        (nested || arrayElement) &&
+        matchesStructure(node) &&
+        count > 0
       const key =
         node.type === 'ExportNamedDeclaration' ? 'ExportDeclaration' : node.type
       const {
@@ -230,6 +299,7 @@ export default defineTypedRule<Options>()({
       const end = sourceCode.getTokenBefore(close, { includeComments: true })!
       const needsBreaks =
         count >= minProperties ||
+        structureRequiresBreaks ||
         (multiline && count > 0 && start.loc.start.line !== end.loc.end.line)
 
       // When no condition forces breaks, either symmetric layout is valid.
@@ -282,7 +352,7 @@ export default defineTypedRule<Options>()({
     }
 
     return {
-      ObjectExpression(node) {
+      'ObjectExpression:exit'(node) {
         check(node, node.properties.length)
       },
       ObjectPattern(node) {

@@ -1,6 +1,7 @@
 import { runRuleTests } from '../helpers/runRuleTests'
 
 const nonEmptyObjects = [{ ObjectExpression: { minProperties: 1 } }]
+const nested = [{ ObjectExpression: { nested: true, consistent: true } }]
 const expectedOpen = 'expectedLinebreakAfterOpeningBrace'
 const expectedClose = 'expectedLinebreakBeforeClosingBrace'
 const unexpectedOpen = 'unexpectedLinebreakAfterOpeningBrace'
@@ -8,9 +9,30 @@ const unexpectedClose = 'unexpectedLinebreakBeforeClosingBrace'
 
 runRuleTests('object-curly-newline', {
   valid: [
-    { code: "createEditorCore({ markdown: '# 草稿' })" },
+    {
+      code: `const list = [
+  1,
+  {
+    id: 2,
+  },
+  'foo',
+  {
+    id: 3,
+  },
+]`,
+      options: [{ ObjectExpression: { arrayElement: true, consistent: true } }],
+    },
+    { code: "createEditorCore({ markdown: '# 草稿' })", options: nested },
     { code: 'const data = {\n  a, b\n}' },
-    { code: 'const data = { a,\nb }' },
+    { code: 'const data = { a,\nb }', options: [{ consistent: true }] },
+    { code: 'const data = {}' },
+    { code: 'const data = [{ a }]', options: nested },
+    { code: 'const data = [1, 2, 3, {}]', options: [{ arrayElement: true }] },
+    { code: 'const data = { a: { b } }', options: [{ arrayElement: true }] },
+    { code: 'const data = { a: { b } }', options: [{ nested: false }] },
+    { code: 'const data = { a: [1], f: () => ({ b }) }', options: nested },
+    { code: 'const data = {\na: {}\n}', options: nested },
+    { code: 'const { a } = data' },
     { code: 'const data = {}', options: nonEmptyObjects },
     { code: 'const data = { /* empty */ }', options: nonEmptyObjects },
     { code: 'const data = {\n  a, b\n}', options: nonEmptyObjects },
@@ -36,6 +58,52 @@ runRuleTests('object-curly-newline', {
     { code: 'const data = {a,\nb}', options: ['never'] },
   ],
   invalid: [
+    {
+      code: "const list = [1, { id: 2 }, 'foo', { id: 3 } as const]",
+      options: [{ ObjectExpression: { arrayElement: true, consistent: true } }],
+      output: "const list = [1, {\nid: 2\n}, 'foo', {\nid: 3\n} as const]",
+      errors: [
+        { messageId: expectedOpen, column: 18 },
+        { messageId: expectedClose, column: 26 },
+        { messageId: expectedOpen, column: 36 },
+        { messageId: expectedClose, column: 44 },
+      ],
+    },
+    {
+      code: 'const data = { a }',
+      output: 'const data = {\na\n}',
+      errors: [{ messageId: expectedOpen }, { messageId: expectedClose }],
+    },
+    {
+      code: 'const data = [{ a }]',
+      options: [{ arrayElement: true }],
+      output: 'const data = [{\na\n}]',
+      errors: [{ messageId: expectedOpen }, { messageId: expectedClose }],
+    },
+    {
+      code: 'const data = { items: [{ id: 1 } as const] }',
+      options: nested,
+      output: 'const data = {\nitems: [{\nid: 1\n} as const]\n}',
+      errors: [
+        { messageId: expectedOpen },
+        { messageId: expectedOpen },
+        { messageId: expectedClose },
+        { messageId: expectedClose },
+      ],
+    },
+    ...[[], nested].map(options => ({
+      code: 'const data = { a: { b: { c } } }',
+      options,
+      output: 'const data = {\na: {\nb: {\nc\n}\n}\n}',
+      errors: [
+        { messageId: expectedOpen, column: 14 },
+        { messageId: expectedOpen, column: 19 },
+        { messageId: expectedOpen, column: 24 },
+        { messageId: expectedClose, column: 28 },
+        { messageId: expectedClose, column: 30 },
+        { messageId: expectedClose, column: 32 },
+      ],
+    })),
     ...['\r', '\u2028', '\u2029'].map(newline => ({
       code: '// example' + newline + 'const value = { x }',
       options: ['always'],
@@ -86,11 +154,13 @@ runRuleTests('object-curly-newline', {
     },
     {
       code: 'const data = {\n  a }',
+      options: [{ consistent: true }],
       output: 'const data = {a }',
       errors: [{ messageId: unexpectedOpen, line: 1, column: 14 }],
     },
     {
       code: 'const data = { a\n}',
+      options: [{ consistent: true }],
       output: 'const data = { a}',
       errors: [{ messageId: unexpectedClose, line: 2, column: 1 }],
     },

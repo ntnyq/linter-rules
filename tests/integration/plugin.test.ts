@@ -21,7 +21,7 @@ const baseRules = {
     'error',
     { restrictions: [{ names: ['error'], scope: 'all' }] },
   ],
-  'ntnyq/object-curly-newline': 'error',
+  'ntnyq/object-curly-newline': ['error', { consistent: true }],
   'ntnyq/padding-line-between-statements': [
     'error',
     { blankLine: 'always', prev: ['const', 'block-like'], next: '*' },
@@ -126,10 +126,31 @@ it.each([
     remaining: [],
   },
   {
+    filename: 'array.ts',
+    rules: {
+      'ntnyq/object-curly-newline': [
+        'error',
+        {
+          ObjectExpression: {
+            nested: true,
+            arrayElement: true,
+            consistent: true,
+          },
+        },
+      ],
+    } satisfies Linter.RulesRecord,
+    code: 'const list = [1, { id: 2 }, { meta: { id: 3 } }]',
+    output: 'const list = [1, {\nid: 2\n}, {\nmeta: {\nid: 3\n}\n}]',
+    remaining: [],
+  },
+  {
     filename: 'options.ts',
+    rules: {
+      'ntnyq/object-curly-newline': 'error',
+    } satisfies Linter.RulesRecord,
     code: "createEditorCore({ markdown: '# 草稿' })\nconst {\n  title}: { title: string } = options",
     output:
-      "createEditorCore({ markdown: '# 草稿' })\nconst {title}: { title: string } = options",
+      "createEditorCore({\nmarkdown: '# 草稿'\n})\nconst {title}: { title: string } = options",
     remaining: [],
   },
   {
