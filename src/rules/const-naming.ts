@@ -2,7 +2,9 @@ import type { ESTree, Scope, SourceCode, Variable } from '@oxlint/plugins'
 import {
   defineTypedRule,
   findVariable,
+  getStaticPropertyName,
   isConstDefinition,
+  isWriteTarget,
   unwrapExpression,
 } from 'oxlint-plugin-kit'
 import type { NodeOfType } from 'oxlint-plugin-kit'
@@ -170,33 +172,16 @@ const MUTATORS = [
 ]
 
 /**
- * Read a method name without evaluating a computed key.
- * @param node - Member access
- * @returns The known property name, if available
- */
-function memberName(node: ESTree.MemberExpression) {
-  if (!node.computed) {
-    return node.property.name
-  }
-  const key = unwrapExpression(node.property)
-  if (key.type === 'Literal' && typeof key.value === 'string') {
-    return key.value
-  }
-  if (key.type === 'TemplateLiteral' && !key.expressions.length) {
-    return key.quasis[0]?.value.cooked
-  }
-  return undefined
-}
-
-/**
  * Follow only the receiver side of a member chain, including optional calls.
  * @param node - Reference to the binding
+ * @param sourceCode - Scope information for computed property names
  * @param mutators - Methods known to change their receiver
  * @param regexp - Ignore writes to a regular expression's matching cursor
  * @returns Whether the reference writes to the value
  */
 function writesValue(
   node: ESTree.Node,
+  sourceCode: SourceCode,
   mutators: Set<string>,
   regexp: boolean,
 ) {
@@ -212,15 +197,13 @@ function writesValue(
       if (!member) {
         return false
       }
-      const key = memberName(member)
       if (parent.type === 'CallExpression') {
-        return parent.callee === node && key != null && mutators.has(key)
+        const key = getStaticPropertyName(member, sourceCode)
+        return parent.callee === node && key !== undefined && mutators.has(key)
       }
       return (
-        !(regexp && key === 'lastIndex') &&
-        ((parent.type === 'AssignmentExpression' && parent.left === node) ||
-          parent.type === 'UpdateExpression' ||
-          (parent.type === 'UnaryExpression' && parent.operator === 'delete'))
+        isWriteTarget(member) &&
+        !(regexp && getStaticPropertyName(member, sourceCode) === 'lastIndex')
       )
     }
     node = parent
@@ -338,7 +321,7 @@ function createAnalysis(
       const regexp =
         (node.type === 'Literal' && 'regex' in node) || isRegExp(node)
       changed = variable.references.some(ref =>
-        writesValue(ref.identifier, mutators, regexp),
+        writesValue(ref.identifier, sourceCode, mutators, regexp),
       )
       mutations.set(variable, changed)
     }
@@ -381,7 +364,7 @@ function createAnalysis(
       return combine(node.arguments.map(evaluate))
     }
     if (node.type === 'CallExpression' && callee.type === 'MemberExpression') {
-      const method = memberName(callee)
+      const method = getStaticPropertyName(callee, sourceCode)
       const receiver = unwrapExpression(callee.object)
       if (method === 'freeze' && builtin(receiver, 'Object')) {
         return combine(node.arguments.map(evaluate))

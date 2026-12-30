@@ -102,8 +102,37 @@ runRuleTests(RULE_NAME, {
         }
       `,
     },
+    {
+      code: 'const prefix = "ren"; const key = prefix + "der"; const api = { [key]: function () {} }',
+      options: [{ allowedPropertyNames: ['render'] }],
+    },
   ],
   invalid: [
+    {
+      code: 'const key = "render"; { const key = "close"; const api = { [key]: () => {} } }',
+      options: [{ allowedPropertyNames: ['render'], fix: true }],
+      errors: [
+        {
+          messageId: 'preferMethodSyntax',
+          data: { propertyName: 'close' },
+          line: 1,
+          column: 67,
+        },
+      ],
+      output:
+        'const key = "render"; { const key = "close"; const api = { [key]() {} } }',
+    },
+    {
+      code: 'let key = "render"; const api = { [key]: () => {} }',
+      options: [{ allowedPropertyNames: ['render'], fix: true }],
+      errors: [
+        {
+          messageId: 'preferMethodSyntax',
+          data: { propertyName: '[key]' },
+        },
+      ],
+      output: 'let key = "render"; const api = { [key]() {} }',
+    },
     {
       name: 'does not move expressions off a line covered by a directive',
       code: 'const object = { read: () =>\n  // @ts-expect-error\n  1, value: missing }',

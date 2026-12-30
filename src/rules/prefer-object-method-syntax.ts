@@ -520,7 +520,7 @@ export default defineTypedRule<Options>()({
         return
       }
 
-      const staticPropertyName = getStaticPropertyName(node)
+      const staticPropertyName = getStaticPropertyName(node, sourceCode)
 
       if (
         staticPropertyName != null &&

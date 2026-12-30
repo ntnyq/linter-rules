@@ -29,6 +29,8 @@ Prefer method syntax for functions assigned directly to object literal propertie
 | `avoidQuotes`          | `false` | Skip string literal keys, including computed string literals.                              |
 | `fix`                  | `false` | Enable automatic fixes for eligible conversions.                                           |
 
+The rule uses the resolved name of a computed property for `allowedPropertyNames` and diagnostic messages. For example, with `const key = "render"` declared earlier in scope, the configuration above skips `[key]: function () {}`. If the name is unknown, as with `let key = "render"`, the message shows `[key]`. Fixes and suggestions keep the original key expression.
+
 ## Automatic fix and suggestions {#fix}
 
 With the options above, the rule allows single-line arrows and converts this multiline arrow to a method.

@@ -434,6 +434,38 @@ runRuleTests('const-naming', {
     },
     { code: 'const RE_PAIR = /a/g; RE_PAIR.lastIndex++', options: byWrite },
     {
+      code: 'const RE_PAIR = /a/g; RE_PAIR["last" + "Index"] = 0',
+      options: byWrite,
+    },
+    {
+      code: 'const METHOD = "push"; const data = []; data[METHOD](1)',
+      options: byWrite,
+    },
+    {
+      code: 'const KEY = "lastIndex"; const RE_PAIR = /a/g; RE_PAIR[KEY]++',
+      options: byWrite,
+    },
+    {
+      code: 'const METHOD = "push"; const DATA = []; { const METHOD = "slice"; DATA[METHOD]() }',
+      options: byWrite,
+    },
+    {
+      code: 'const METHOD = "push"; const DATA = []; function run() { DATA[METHOD](1) }',
+      options: byWrite,
+    },
+    {
+      code: 'let method = "push"; const DATA = []; DATA[method](1)',
+      options: byWrite,
+    },
+    {
+      code: 'const DATA = []; DATA[method](1); [target = DATA.x] = values',
+      options: byWrite,
+    },
+    {
+      code: 'const DATA = {}; ({ [DATA.key]: target } = source)',
+      options: byWrite,
+    },
+    {
       code: 'const a = [], b = {}, c = {}, d = new Set(); function f(){ a["push"](1); b.x.y += 1; delete c.z; d.add(2) }',
       options: byWrite,
     },
@@ -458,6 +490,41 @@ runRuleTests('const-naming', {
       options: byInput,
       errors: [error],
     },
+    ...[
+      'CACHE["pu" + "sh"](1)',
+      'CACHE[`pu${"sh"}`](1)',
+      '({ x: CACHE.item.x } = source)',
+      '[CACHE.x = 1] = values',
+      '[...CACHE.items] = values',
+      'for (CACHE.key in source) {}',
+      'for (CACHE.item of values) {}',
+    ].map(statement => ({
+      code: 'const CACHE = []; ' + statement,
+      output: 'const cache = []; ' + statement.replace('CACHE', 'cache'),
+      options: byWrite,
+      errors: [error],
+    })),
+    {
+      code: 'const config = Object["fr" + "eeze"]({})',
+      output: 'const CONFIG = Object["fr" + "eeze"]({})',
+      options: byInput,
+      errors: [error],
+    },
+    violation(
+      'const PART = "pu", METHOD = PART + "sh"; const CACHE = []; CACHE[METHOD](1)',
+      'CACHE',
+      'cache',
+    ),
+    violation(
+      'const KEY = "freeze"; const config = Object[KEY]({})',
+      'config',
+      'CONFIG',
+    ),
+    violation(
+      'const JOIN = "join", REPEAT = "repeat"; const text = ["a"][JOIN]("")[REPEAT](2)',
+      'text',
+      'TEXT',
+    ),
     violation('const MAX = getMax(); const limit = MAX * 2', 'MAX', 'max'),
     violation(
       'const LIMIT = 1; function f(LIMIT) { const SIZE = LIMIT * 2 }',
@@ -504,6 +571,8 @@ runRuleTests('const-naming', {
       '"ur" + "l20"',
       '`url${10 * 2}`',
       '["ur", "l20"].join("")',
+      '["ur", "l20"]["jo" + "in"]("")',
+      '"url" + "20"[`re${"peat"}`](1)',
       '"url" + "20".repeat(1)',
       '("url20" as const) satisfies string',
     ].map(expr => ({

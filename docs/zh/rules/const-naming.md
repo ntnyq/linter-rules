@@ -80,8 +80,10 @@ description: 根据词法作用域和初始化表达式检查 const 声明的命
 
 - `static: true` 匹配由静态数据构成的初始化表达式。规则按作用域解析同文件的 `const` 引用，变量命名错误不影响判断。支持一元、二元、逻辑和条件表达式、模板插值、数组、对象、计算属性名和展开元素。规则还识别未被遮蔽的内置 `RegExp` 和 `Object.freeze`，以及名为 `repeat` 和 `join` 的方法。
 - `static: false` 匹配依赖运行时数据的表达式，包括参数、成员读取、对已修改集合的引用及其他函数调用或构造表达式。循环引用等结果未知的表达式本身不匹配这两个布尔值，规则会继续尝试后续配置。
-- `mutated` 根据是否检测到写操作匹配，`true` 表示有，`false` 表示无。规则识别嵌套属性赋值、自增、自减、`delete` 以及 `add`、`clear`、`copyWithin`、`delete`、`fill`、`pop`、`push`、`reverse`、`set`、`shift`、`sort`、`splice`、`unshift` 方法调用。检测范围包括嵌套函数中的直接引用和用字符串指定的方法名。规则忽略正则对象的 `lastIndex` 写入，不追踪通过别名或函数传参发生的修改。
+- `mutated` 根据是否检测到写操作匹配，`true` 表示有，`false` 表示无。规则识别嵌套属性赋值、自增、自减、`delete` 以及 `add`、`clear`、`copyWithin`、`delete`、`fill`、`pop`、`push`、`reverse`、`set`、`shift`、`sort`、`splice`、`unshift` 方法调用。写入目标也包括解构赋值中的属性（如 `[cache.x = 1] = values`）和 `for...in`、`for...of` 循环左侧的属性。规则会检查嵌套函数中的直接引用。规则忽略正则对象的 `lastIndex` 写入，不追踪通过别名或函数传参发生的修改。
 - `valuePattern` 使用带 `u` 标志的正则表达式匹配字符串内容。规则合并已知的 `+` 拼接结果和模板插值，支持简单的 `join` 和 `repeat` 调用。无法确定完整内容时，分别匹配已知片段。与 `static: true` 组合可排除运行时插值。生成的文本长度上限为 65,536 个 UTF-16 码元。
+
+规则按作用域解析计算属性名中引用的、已在前文声明的局部 `const` 变量。例如，声明 `const METHOD = "pu" + "sh"` 后，规则会将 `cache[METHOD](1)` 识别为写操作。规则也用相同的方式识别 `Object.freeze`、`join`、`repeat` 和正则对象的 `lastIndex` 例外。解析属性名时，规则会跳过 `let` 变量和解构声明的变量，也不会跨越函数声明查找外层常量。
 
 在与 `conventions` 同级的 `analysis` 中配置整个文件的分析方式。
 
