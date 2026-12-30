@@ -33,6 +33,18 @@ const baseRules = {
 
 it.each([
   {
+    filename: 'exports.ts',
+    firstPass:
+      "export { x } from 'm'\nexport type { A } from 'm'\nexport type { B } from 'm'\nexport { y } from 'm'\nexport type { C } from 'm'",
+    rules: {
+      'ntnyq/separate-type-exports': 'error',
+      'ntnyq/merge-exports': 'error',
+    } satisfies Linter.RulesRecord,
+    code: "export { x, type A } from 'm'\nexport type { B } from 'm'\nexport { y, type C } from 'm'",
+    output: "export { x, y } from 'm'\nexport type { A, B, C } from 'm'",
+    remaining: [],
+  },
+  {
     filename: 'Tags.tsx',
     rules: { 'ntnyq/const-naming': 'error' } satisfies Linter.RulesRecord,
     code: 'const Button = "button"; const view = <Button />',
@@ -185,7 +197,15 @@ it.each([
   },
 ])(
   'applies the same fixes with the built plugin in $filename',
-  ({ filename, code, output, remaining, overlap, rules = baseRules }) => {
+  ({
+    filename,
+    code,
+    output,
+    remaining,
+    overlap,
+    firstPass,
+    rules = baseRules,
+  }) => {
     const languageOptions = filename.endsWith('.vue')
       ? { parser: parserVue, parserOptions: { parser: parserTypeScript } }
       : { parser: parserTypeScript }
@@ -225,12 +245,15 @@ it.each([
         return diagnostics.map(diagnostic => diagnostic.message)
       }
 
+      // Oxlint applies overlapping fixes in successive CLI runs.
       const messages = lint('--fix')
+      expect(readFileSync(file, 'utf8')).toBe(firstPass ?? output)
+      const finalMessages = firstPass ? lint('--fix') : messages
       expect(readFileSync(file, 'utf8')).toBe(output)
       // Oxlint can retain a diagnostic for an overlapping edit even when
       // the other fix has already resolved it. Verify the file on disk.
-      expect(messages).toEqual(
-        overlap && messages.length ? [overlap] : remaining,
+      expect(finalMessages).toEqual(
+        overlap && finalMessages.length ? [overlap] : remaining,
       )
       expect(lint()).toEqual(remaining)
     } finally {

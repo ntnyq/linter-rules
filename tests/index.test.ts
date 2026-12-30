@@ -6,6 +6,7 @@ it('exposes the same plugin through the default and named exports', () => {
   expect(Object.keys(plugin.rules).toSorted()).toEqual([
     'const-naming',
     'indent-unindent',
+    'merge-exports',
     'no-bigint-syntax',
     'no-explicit-void-return-type',
     'no-restricted-bindings',

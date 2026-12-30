@@ -22,6 +22,7 @@ export const groups = [
       'no-explicit-void-return-type',
       'no-bigint-syntax',
       'separate-type-exports',
+      'merge-exports',
     ],
   },
   {

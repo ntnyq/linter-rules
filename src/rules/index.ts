@@ -1,5 +1,6 @@
 import constNaming from './const-naming.ts'
 import indentUnindent from './indent-unindent.ts'
+import mergeExports from './merge-exports.ts'
 import noBigintSyntax from './no-bigint-syntax.ts'
 import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
@@ -23,6 +24,10 @@ export const rules = {
    * Aligns tagged templates whose tags strip common indentation.
    */
   'indent-unindent': indentUnindent,
+  /**
+   * Combines named exports and removes duplicate specifiers.
+   */
+  'merge-exports': mergeExports,
   /**
    * Disallows BigInt literals and typeof checks for bigint.
    */

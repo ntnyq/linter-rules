@@ -26,6 +26,7 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations    |
 | [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                         |
 | [separate-type-exports](./separate-type-exports)               | Require separate `export type` declarations.                                         | Split named exports            |
+| [merge-exports](./merge-exports)                               | Merge named exports from the same module.                                            | Merge and deduplicate          |
 
 ## Comments and layout {#spacing}
 

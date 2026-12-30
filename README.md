@@ -80,6 +80,7 @@ export default [
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [const-naming](https://linter-rules.ntnyq.dev/rules/const-naming)                                         | Enforce const naming by scope and initializer.                |
 | [indent-unindent](https://linter-rules.ntnyq.dev/rules/indent-unindent)                                   | Indent configured tagged templates.                           |
+| [merge-exports](https://linter-rules.ntnyq.dev/rules/merge-exports)                                       | Merge named exports and remove duplicates.                    |
 | [no-bigint-syntax](https://linter-rules.ntnyq.dev/rules/no-bigint-syntax)                                 | Disallow BigInt literals and `typeof` checks for bigint.      |
 | [no-explicit-void-return-type](https://linter-rules.ntnyq.dev/rules/no-explicit-void-return-type)         | Check `void` and `Promise<void>` on function implementations. |
 | [no-restricted-bindings](https://linter-rules.ntnyq.dev/rules/no-restricted-bindings)                     | Restrict binding names in JavaScript and TypeScript scopes.   |
