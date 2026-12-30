@@ -15,5 +15,6 @@ it('exposes the same plugin through the default and named exports', () => {
     'prefer-object-method-syntax',
     'require-top-level-jsdoc',
     'return-object-multiline',
+    'separate-type-exports',
   ])
 })

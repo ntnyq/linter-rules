@@ -9,6 +9,7 @@ import preferNewlineAfterFileHeader from './prefer-newline-after-file-header.ts'
 import preferObjectMethodSyntax from './prefer-object-method-syntax.ts'
 import requireTopLevelJsdoc from './require-top-level-jsdoc.ts'
 import returnObjectMultiline from './return-object-multiline.ts'
+import separateTypeExports from './separate-type-exports.ts'
 
 /**
  * Public rules shared by both linters.
@@ -58,4 +59,8 @@ export const rules = {
    * Splits directly returned objects across lines, one property per line.
    */
   'return-object-multiline': returnObjectMultiline,
+  /**
+   * Moves inline type exports into separate declarations.
+   */
+  'separate-type-exports': separateTypeExports,
 }

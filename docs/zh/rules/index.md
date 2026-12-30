@@ -25,6 +25,7 @@ description: 按用途、默认行为和自动修复方式浏览 ESLint 和 Oxli
 | [no-restricted-bindings](./no-restricted-bindings)             | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            | 手动重命名             |
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | 检查 TypeScript 函数实现中显式标注的 `void` 和 `Promise<void>`。 | 删除符合条件的类型注解 |
 | [no-bigint-syntax](./no-bigint-syntax)                         | 禁止使用 BigInt 字面量和针对 `bigint` 的 `typeof` 判断。         | 手动修改               |
+| [separate-type-exports](./separate-type-exports)               | 要求使用独立的 `export type` 声明。                              | 拆分具名导出           |
 
 ## 注释与排版 {#spacing}
 
