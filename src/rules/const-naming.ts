@@ -1,5 +1,11 @@
 import type { ESTree, Scope, SourceCode, Variable } from '@oxlint/plugins'
-import { defineTypedRule } from 'oxlint-plugin-kit'
+import {
+  defineTypedRule,
+  findVariable,
+  isConstDefinition,
+  unwrapExpression,
+} from 'oxlint-plugin-kit'
+import type { NodeOfType } from 'oxlint-plugin-kit'
 import { getCaseConverter } from 'uncase'
 import {
   JS_RESERVED_BINDING_NAMES,
@@ -164,18 +170,6 @@ const MUTATORS = [
 ]
 
 /**
- * Remove type-only syntax before inspecting a receiver or callee.
- * @param node - Possibly wrapped expression
- * @returns The underlying runtime node
- */
-function unwrap(node: ESTree.Node): ESTree.Node {
-  while (isTSExpressionWrapper(node)) {
-    node = node.expression
-  }
-  return node
-}
-
-/**
  * Read a method name without evaluating a computed key.
  * @param node - Member access
  * @returns The known property name, if available
@@ -184,7 +178,7 @@ function memberName(node: ESTree.MemberExpression) {
   if (!node.computed) {
     return node.property.name
   }
-  const key = unwrap(node.property)
+  const key = unwrapExpression(node.property)
   if (key.type === 'Literal' && typeof key.value === 'string') {
     return key.value
   }
@@ -321,38 +315,26 @@ function createAnalysis(
   const cache = new Map<Variable, Result>()
   const mutations = new Map<Variable, boolean>()
 
-  function resolve(node: Extract<ESTree.Node, { type: 'Identifier' }>) {
-    let scope: Scope | null = sourceCode.getScope(node)
-    while (scope) {
-      const variable = scope.set.get(node.name)
-      if (variable) {
-        return variable
-      }
-      scope = scope.upper
-    }
-    return undefined
-  }
-
   function builtin(node: ESTree.Node, name: string) {
     return (
       node.type === 'Identifier' &&
       node.name === name &&
-      !resolve(node)?.defs.length
+      !findVariable(sourceCode.getScope(node), name)?.defs.length
     )
   }
 
   function isRegExp(node: ESTree.Node) {
-    node = unwrap(node)
+    node = unwrapExpression(node)
     return (
       (node.type === 'CallExpression' || node.type === 'NewExpression') &&
-      builtin(unwrap(node.callee), 'RegExp')
+      builtin(unwrapExpression(node.callee), 'RegExp')
     )
   }
 
   function mutated(variable: Variable, init: ESTree.Node) {
     let changed = mutations.get(variable)
     if (changed === undefined) {
-      const node = unwrap(init)
+      const node = unwrapExpression(init)
       const regexp =
         (node.type === 'Literal' && 'regex' in node) || isRegExp(node)
       changed = variable.references.some(ref =>
@@ -363,10 +345,8 @@ function createAnalysis(
     return changed
   }
 
-  function identifier(
-    node: Extract<ESTree.Node, { type: 'Identifier' }>,
-  ): Result {
-    const variable = resolve(node)
+  function identifier(node: NodeOfType<'Identifier'>): Result {
+    const variable = findVariable(sourceCode.getScope(node), node.name)
     const definition = variable?.defs[0]
     if (!variable || !definition || definition.type === 'ImportBinding') {
       if (
@@ -377,14 +357,11 @@ function createAnalysis(
       }
       return options.unresolved === 'dynamic' ? { fixed: false } : {}
     }
-    const declaration = definition.node
-    if (
-      declaration.type !== 'VariableDeclarator' ||
-      definition.parent?.type !== 'VariableDeclaration' ||
-      definition.parent.kind !== 'const' ||
-      declaration.id.type !== 'Identifier' ||
-      !declaration.init
-    ) {
+    if (!isConstDefinition(definition)) {
+      return { fixed: false }
+    }
+    const { id, init } = definition.node
+    if (id.type !== 'Identifier' || !init) {
       return { fixed: false }
     }
     const cached = cache.get(variable)
@@ -393,21 +370,19 @@ function createAnalysis(
     }
     // A recursive reference sees an unknown value until analysis completes.
     cache.set(variable, {})
-    const result = mutated(variable, declaration.init)
-      ? { fixed: false }
-      : evaluate(declaration.init)
+    const result = mutated(variable, init) ? { fixed: false } : evaluate(init)
     cache.set(variable, result)
     return result
   }
 
   function call(node: ESTree.CallExpression | ESTree.NewExpression): Result {
-    const callee = unwrap(node.callee)
+    const callee = unwrapExpression(node.callee)
     if (isRegExp(node)) {
       return combine(node.arguments.map(evaluate))
     }
     if (node.type === 'CallExpression' && callee.type === 'MemberExpression') {
       const method = memberName(callee)
-      const receiver = unwrap(callee.object)
+      const receiver = unwrapExpression(callee.object)
       if (method === 'freeze' && builtin(receiver, 'Object')) {
         return combine(node.arguments.map(evaluate))
       }
@@ -464,7 +439,7 @@ function createAnalysis(
   }
 
   function evaluateNode(expression: ESTree.Node): Result {
-    const node = unwrap(expression)
+    const node = unwrapExpression(expression)
     switch (node.type) {
       case 'Literal':
         return !trackText || 'regex' in node
@@ -577,9 +552,7 @@ function createAnalysis(
  * @returns The specific category or `dynamic` for unrecognized expressions
  */
 function classifyInitializer(node: ESTree.Expression): Value {
-  if (isTSExpressionWrapper(node)) {
-    return classifyInitializer(node.expression)
-  }
+  node = unwrapExpression(node)
   switch (node.type) {
     case 'Literal':
       if ('regex' in node) {

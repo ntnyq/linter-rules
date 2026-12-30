@@ -1,5 +1,5 @@
 import type { ESTree, Range } from '@oxlint/plugins'
-import { defineTypedRule } from 'oxlint-plugin-kit'
+import { defineTypedRule, isPunctuator } from 'oxlint-plugin-kit'
 import { RE_FULL_WHITESPACE } from '../constants/index.ts'
 import type { FunctionNode } from '../types/index.ts'
 import {
@@ -194,7 +194,7 @@ export default defineTypedRule({
       let startLine = annotation.loc.start.line
       if (node.type === 'ArrowFunctionExpression') {
         const close = sourceCode.getTokenBefore(annotation)
-        if (close?.value !== ')') {
+        if (!isPunctuator(close, ')')) {
           return
         }
 

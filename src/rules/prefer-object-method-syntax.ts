@@ -2,6 +2,7 @@ import type { ESTree, SourceCode, Visitor } from '@oxlint/plugins'
 import {
   defineTypedRule,
   getStaticPropertyName,
+  isPunctuator,
   unwrapExpression,
 } from 'oxlint-plugin-kit'
 import type { NodeOfType } from 'oxlint-plugin-kit'
@@ -237,7 +238,7 @@ function getMethodReplacement(
   const firstKeyToken = sourceCode.getFirstToken(node)
   const colonToken = sourceCode.getTokenBefore(value)
 
-  if (!firstKeyToken || !colonToken || colonToken.value !== ':') {
+  if (!firstKeyToken || !isPunctuator(colonToken, ':')) {
     return
   }
 
@@ -297,9 +298,8 @@ function getArrowReplacement(
   firstKeyToken: ESTree.Token,
   methodPrefix: string,
 ) {
-  const arrowToken = sourceCode.getTokenBefore(
-    value.body,
-    token => token.value === '=>',
+  const arrowToken = sourceCode.getTokenBefore(value.body, token =>
+    isPunctuator(token, '=>'),
   )
   const firstArrowToken = sourceCode.getFirstToken(value)
   const firstParameterToken = sourceCode.getFirstToken(value, {

@@ -1,20 +1,14 @@
-import type { Options } from '@oxlint/plugins'
+import type { Options, Rule } from '@oxlint/plugins'
 import parser from '@typescript-eslint/parser'
 import { RuleTester as ESLintTester } from 'eslint'
-import { RuleTester as OxlintTester } from 'oxlint/plugins-dev'
+import { runClassic } from 'oxlint-plugin-kit/vitest-tester'
 import { describe, it } from 'vitest'
 import { plugin } from '../../src'
 
 ESLintTester.describe = describe
 ESLintTester.it = it
-OxlintTester.describe = describe
-OxlintTester.it = it
 
 const eslint = new ESLintTester({ languageOptions: { parser } })
-const oxlint = new OxlintTester({
-  eslintCompat: true,
-  languageOptions: { parserOptions: { lang: 'ts' } },
-})
 
 interface TestCase {
   code: string
@@ -43,7 +37,10 @@ export function runRuleTests(
 ) {
   const rule = plugin.rules[name]
   eslint.run('eslint/' + name, rule, cases)
-  oxlint.run('oxlint/' + name, rule, cases)
+  runClassic<Rule>('oxlint/' + name, rule, cases, {
+    eslintCompat: true,
+    languageOptions: { parserOptions: { lang: 'ts' } },
+  })
 }
 
 // Remove the indentation shared by lines in a multiline fixture.

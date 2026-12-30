@@ -1,5 +1,5 @@
 import type { ESTree, SourceCode } from '@oxlint/plugins'
-import { defineTypedRule } from 'oxlint-plugin-kit'
+import { defineTypedRule, isComment, isPunctuator } from 'oxlint-plugin-kit'
 import {
   RE_FULL_WHITESPACE,
   RE_LINE_TERMINATOR_GLOBAL,
@@ -168,8 +168,11 @@ function isBlockLike(
     return true
   }
 
-  const lastToken = sourceCode.getLastToken(node, token => token.value !== ';')
-  return lastToken?.value === '}' && blockEnds.has(lastToken.range[1])
+  const lastToken = sourceCode.getLastToken(
+    node,
+    token => !isPunctuator(token, ';'),
+  )
+  return isPunctuator(lastToken, '}') && blockEnds.has(lastToken.range[1])
 }
 
 /**
@@ -310,7 +313,7 @@ function matchesStatement(
 function getLastStatementToken(node: ESTree.Node, sourceCode: SourceCode) {
   const last = sourceCode.getLastToken(node)
 
-  if (!last || last.value !== ';') {
+  if (!isPunctuator(last, ';')) {
     return last
   }
 
@@ -351,9 +354,8 @@ function getPaddingGaps(
     if (
       !right ||
       (right.range[0] < next.range[0] &&
-        right.type !== 'Line' &&
-        right.type !== 'Block' &&
-        right.value !== ';') ||
+        !isComment(right) &&
+        !isPunctuator(right, ';')) ||
       !RE_FULL_WHITESPACE.test(
         sourceCode.text.slice(left.range[1], right.range[0]),
       )

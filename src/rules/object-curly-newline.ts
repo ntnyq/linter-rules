@@ -1,5 +1,5 @@
 import type { ESTree, RuleOptionsSchema, Token } from '@oxlint/plugins'
-import { defineTypedRule } from 'oxlint-plugin-kit'
+import { defineTypedRule, isPunctuator } from 'oxlint-plugin-kit'
 import {
   createDirectiveGuard,
   getLineBreaksBetween,
@@ -256,15 +256,16 @@ export default defineTypedRule<Options>()({
         node.type === 'ImportDeclaration' ||
         node.type === 'ExportNamedDeclaration'
       ) {
-        return sourceCode.getTokenAfter(open, token => token.value === '}')!
-      }
-      if (node.type === 'ObjectPattern' && node.typeAnnotation) {
-        return sourceCode.getTokenBefore(
-          node.typeAnnotation,
-          token => token.value === '}',
+        return sourceCode.getTokenAfter(open, token =>
+          isPunctuator(token, '}'),
         )!
       }
-      return sourceCode.getLastToken(node, token => token.value === '}')!
+      if (node.type === 'ObjectPattern' && node.typeAnnotation) {
+        return sourceCode.getTokenBefore(node.typeAnnotation, token =>
+          isPunctuator(token, '}'),
+        )!
+      }
+      return sourceCode.getLastToken(node, token => isPunctuator(token, '}'))!
     }
 
     /**
@@ -286,7 +287,9 @@ export default defineTypedRule<Options>()({
         multiline = false,
         consistent = false,
       } = getSetting(key)
-      const open = sourceCode.getFirstToken(node, token => token.value === '{')!
+      const open = sourceCode.getFirstToken(node, token =>
+        isPunctuator(token, '{'),
+      )!
       const close = getClosingBrace(node, open)
       const first = sourceCode.getTokenAfter(open)!
       const last = sourceCode.getTokenBefore(close)!
