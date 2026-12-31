@@ -3,7 +3,7 @@ import { defineTypedRule } from 'oxlint-plugin-kit'
 import { createDirectiveGuard, getRuleDocsUrl } from '../utils/index.ts'
 
 /**
- * Named and unaliased star exports eligible for grouping.
+ * Named and star exports eligible for grouping.
  */
 type Declaration = ESTree.ExportNamedDeclaration | ESTree.ExportAllDeclaration
 
@@ -145,7 +145,7 @@ export default defineTypedRule({
       for (const node of body) {
         if (
           !(node.type === 'ExportNamedDeclaration' && node.specifiers.length) &&
-          !(node.type === 'ExportAllDeclaration' && !node.exported)
+          node.type !== 'ExportAllDeclaration'
         ) {
           continue
         }
@@ -167,7 +167,17 @@ export default defineTypedRule({
                 node.specifiers.every(item => item.exportKind === 'type')
               ? 'inline'
               : 'value'
-        const group = JSON.stringify([node.type, source, attributes, kind])
+        const namespace =
+          node.type === 'ExportAllDeclaration' && node.exported
+            ? getName(node.exported)
+            : null
+        const group = JSON.stringify([
+          node.type,
+          source,
+          attributes,
+          kind,
+          namespace,
+        ])
         // Protected named exports still participate in conflict detection.
         // Star exports need every occurrence to identify the first one.
         if (node.type === 'ExportAllDeclaration' || !isDisabled(node)) {
@@ -176,15 +186,21 @@ export default defineTypedRule({
           groups.set(group, declarations)
         }
 
-        if (node.type === 'ExportAllDeclaration') {
-          continue
-        }
-        for (const item of node.specifiers) {
+        // A namespace export binds one public name, while a bare star has none.
+        const items =
+          node.type === 'ExportAllDeclaration' ? [node] : node.specifiers
+        for (const item of items) {
+          if (!item.exported) {
+            continue
+          }
           const name = getName(item.exported)
           const isType =
             node.exportKind === 'type' || item.exportKind === 'type'
           const id = JSON.stringify([isType, name])
-          const key = JSON.stringify([source, attributes, getName(item.local)])
+          // A namespace is distinct from every named binding, including '*'.
+          const local =
+            item.type === 'ExportSpecifier' ? getName(item.local) : null
+          const key = JSON.stringify([source, attributes, local])
           const previous = bindings.get(id)
           if (previous && previous.key !== key) {
             conflicts.add(previous.group)

@@ -8,6 +8,7 @@ import { Linter } from 'eslint'
 import { expect, it } from 'vitest'
 import parserVue from 'vue-eslint-parser'
 
+const cliTestTimeout = 30_000
 const entry = new URL('../../dist/index.js', import.meta.url)
 const oxlint = fileURLToPath(
   new URL('../../node_modules/oxlint/bin/oxlint', import.meta.url),
@@ -366,56 +367,68 @@ it.each([
       rmSync(directory, { recursive: true, force: true })
     }
   },
+  cliTestTimeout,
 )
 
-it('keeps the unused directive warning with ESLint --fix-type', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'linter-rules-'))
-  try {
-    const file = join(directory, 'exports.js')
-    const prefix =
-      "// eslint-disable-next-line ntnyq/merge-exports\nexport { a } from 'm'\n"
-    writeFileSync(file, prefix + "export { b } from 'm'\nexport { c } from 'm'")
-    writeFileSync(
-      join(directory, 'eslint.config.mjs'),
-      `import plugin from ${JSON.stringify(entry.href)}
+it(
+  'keeps the unused directive warning with ESLint --fix-type',
+  () => {
+    const directory = mkdtempSync(join(tmpdir(), 'linter-rules-'))
+    try {
+      const file = join(directory, 'exports.js')
+      const prefix =
+        "// eslint-disable-next-line ntnyq/merge-exports\nexport { a } from 'm'\n"
+      writeFileSync(
+        file,
+        prefix + "export { b } from 'm'\nexport { c } from 'm'",
+      )
+      writeFileSync(
+        join(directory, 'eslint.config.mjs'),
+        `import plugin from ${JSON.stringify(entry.href)}
       export default [{
         plugins: { ntnyq: plugin },
         rules: { 'ntnyq/merge-exports': 'error' },
         linterOptions: { reportUnusedDisableDirectives: 'warn' },
       }]`,
-    )
-    const eslint = fileURLToPath(
-      new URL('../../node_modules/eslint/bin/eslint.js', import.meta.url),
-    )
-    const result = spawnSync(
-      process.execPath,
-      [
-        eslint,
-        '--fix',
-        '--fix-type',
-        'problem,suggestion,layout',
-        '--format=json',
-        '.',
-      ],
-      { cwd: directory, encoding: 'utf8' },
-    )
-    expect(result.stderr).toBe('')
-    expect(result.status).toBe(0)
-    expect(readFileSync(file, 'utf8')).toBe(prefix + "export { b, c } from 'm'")
-    expect(JSON.parse(result.stdout)).toContainEqual(
-      expect.objectContaining({
-        filePath: expect.stringMatching(/exports\.js$/u),
-        messages: [
-          expect.objectContaining({
-            ruleId: null,
-            line: 1,
-            severity: 1,
-            message: expect.stringContaining('Unused eslint-disable directive'),
-          }),
+      )
+      const eslint = fileURLToPath(
+        new URL('../../node_modules/eslint/bin/eslint.js', import.meta.url),
+      )
+      const result = spawnSync(
+        process.execPath,
+        [
+          eslint,
+          '--fix',
+          '--fix-type',
+          'problem,suggestion,layout',
+          '--format=json',
+          '.',
         ],
-      }),
-    )
-  } finally {
-    rmSync(directory, { recursive: true, force: true })
-  }
-})
+        { cwd: directory, encoding: 'utf8' },
+      )
+      expect(result.stderr).toBe('')
+      expect(result.status).toBe(0)
+      expect(readFileSync(file, 'utf8')).toBe(
+        prefix + "export { b, c } from 'm'",
+      )
+      expect(JSON.parse(result.stdout)).toContainEqual(
+        expect.objectContaining({
+          filePath: expect.stringMatching(/exports\.js$/u),
+          messages: [
+            expect.objectContaining({
+              ruleId: null,
+              line: 1,
+              severity: 1,
+              message: expect.stringContaining(
+                'Unused eslint-disable directive',
+              ),
+            }),
+          ],
+        }),
+      )
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  },
+  cliTestTimeout,
+)

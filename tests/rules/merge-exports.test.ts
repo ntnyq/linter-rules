@@ -28,6 +28,37 @@ runRuleTests('merge-exports', {
   ],
   invalid: [
     {
+      code: "export * as ns from 'a'\nexport * from 'a'\nexport * as ns from 'a'\nexport * as other from 'a'",
+      errors: [
+        { messageId: 'duplicateStar', line: 1, column: 1 },
+        { messageId: 'duplicateStar', line: 3, column: 1 },
+      ],
+      output:
+        "export * as ns from 'a'\nexport * from 'a'\nexport * as other from 'a'",
+    },
+    {
+      code: "export type * as ns from 'a'\nexport * as ns from 'a'\nexport type * as 'ns' from 'a'",
+      errors: [
+        { messageId: 'duplicateStar', line: 1, column: 1 },
+        { messageId: 'duplicateStar', line: 3, column: 1 },
+      ],
+      output: "export type * as ns from 'a'\nexport * as ns from 'a'",
+    },
+    {
+      code: "export * as ns from 'a'\nexport * as ns from 'a'\nexport * as ns from 'b'",
+      errors: [
+        { messageId: 'conflict', line: 3, column: 13, data: { name: 'ns' } },
+      ],
+      output: null,
+    },
+    {
+      code: "export { x as ns } from 'a'\nexport { y } from 'a'\nexport * as ns from 'a'",
+      errors: [
+        { messageId: 'conflict', line: 3, column: 13, data: { name: 'ns' } },
+      ],
+      output: null,
+    },
+    {
       code: $`
         export { a } from 'a'
         export * from 's'

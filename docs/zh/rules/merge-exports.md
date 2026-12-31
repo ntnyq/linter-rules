@@ -48,8 +48,17 @@ Oxlint 1.100.0 提供了两类检查。[`import/group-exports`](https://oxc.rs/d
 +export * from './foo'
 ```
 
+命名空间导出（`export * as ns` 和 `export type * as ns`）还要求导出名相同。规则分别保留不同别名的声明和无别名的星号导出。
+
+```diff
+ export * from './foo'
+ export * as ns from './foo'
+-export * as ns from './foo'
+ export * as other from './foo'
+```
+
 - 同类导出中，同一个导出名指向不同绑定时，规则报告冲突，保留涉及冲突的各组声明。
-- 仅合并导入属性写法一致的声明。跳过空导出、命名空间导出（`export * as ns`）和 `export const` 等直接导出的声明。
+- 仅合并导入属性写法一致的声明。跳过空导出和 `export const` 等直接导出的声明。
 - 修复可能改变注释归属或影响 TypeScript 错误抑制指令时，规则只报告问题。
 
 ## 禁用指令 {#disable-directives}

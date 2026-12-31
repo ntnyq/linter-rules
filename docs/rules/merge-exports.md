@@ -48,8 +48,17 @@ Within each scope, the rule checks `export *` and `export type *` separately. Wh
 +export * from './foo'
 ```
 
+For namespace exports (`export * as ns` and `export type * as ns`), the exported name must also match. The rule keeps different aliases and bare star exports separate.
+
+```diff
+ export * from './foo'
+ export * as ns from './foo'
+-export * as ns from './foo'
+ export * as other from './foo'
+```
+
 - If the same public name refers to different bindings of the same kind, the rule reports a conflict and leaves the affected groups unchanged.
-- Import attribute clauses must match in spelling. Empty exports, namespace exports (`export * as ns`) and declarations such as `export const` are skipped.
+- Import attribute clauses must match in spelling. Empty exports and declarations such as `export const` are skipped.
 - The rule skips the fix if it could detach a comment or affect a TypeScript suppression directive.
 
 ## Disable directives {#disable-directives}
