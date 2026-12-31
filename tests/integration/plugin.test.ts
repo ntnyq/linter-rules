@@ -33,7 +33,53 @@ const baseRules = {
 
 it.each([
   {
+    filename: 'disabled-duplicate.ts',
+    linterOptions: { reportUnusedDisableDirectives: 'off' } as const,
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "// eslint-disable-next-line ntnyq/merge-exports\nexport {\n  a, a\n} from 'm'",
+    output:
+      "// eslint-disable-next-line ntnyq/merge-exports\nexport {\n  a, a\n} from 'm'",
+    remaining: [],
+  },
+  {
+    filename: 'disabled-named.ts',
+    linterOptions: { reportUnusedDisableDirectives: 'off' } as const,
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "export { a } from 'm'\nexport { b } from 'm'\n/* eslint-disable ntnyq/merge-exports */\nrun()\nexport { c } from 'm'",
+    output:
+      "export { a, b } from 'm'\n/* eslint-disable ntnyq/merge-exports */\nrun()\nexport { c } from 'm'",
+    remaining: [],
+  },
+  {
+    filename: 'disabled-middle-star.ts',
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "export * from 'm'\n// eslint-disable-next-line ntnyq/merge-exports\nexport * from 'm'\nexport * from 'm'",
+    output:
+      "export * from 'm'\n// eslint-disable-next-line ntnyq/merge-exports\nexport * from 'm'",
+    remaining: ['This star export is repeated.'],
+  },
+  {
+    filename: 'disabled-star.ts',
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "export * from 'a'\n/* eslint-disable ntnyq/merge-exports */\nrun()\nexport * from 'a'",
+    output:
+      "export * from 'a'\n/* eslint-disable ntnyq/merge-exports */\nrun()\nexport * from 'a'",
+    remaining: ['This star export is repeated.'],
+  },
+  {
+    filename: 'disabled-first-star.ts',
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    linterOptions: { reportUnusedDisableDirectives: 'off' } as const,
+    code: "// eslint-disable-next-line ntnyq/merge-exports\nexport * from 'a'\nexport { x } from 'b'\nexport * from 'a'\nexport { y } from 'b'",
+    firstPass:
+      "// eslint-disable-next-line ntnyq/merge-exports\nexport * from 'a'\nexport { x, y } from 'b'\nexport * from 'a'",
+    output:
+      "// eslint-disable-next-line ntnyq/merge-exports\nexport * from 'a'\nexport { x, y } from 'b'",
+    remaining: [],
+  },
+  {
     filename: 'exports.ts',
+    overlap: 'Combine these named exports into one declaration.',
     firstPass:
       "export { x } from 'm'\nexport type { A } from 'm'\nexport type { B } from 'm'\nexport { y } from 'm'\nexport type { C } from 'm'",
     rules: {
@@ -189,11 +235,66 @@ it.each([
     ],
   },
   {
+    filename: 'StarExports.vue',
+    overlap: 'This star export is repeated.',
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "<script>export * from 'a'\nexport * from 'a'</script>",
+    output: "<script>export * from 'a'</script>",
+    remaining: [],
+  },
+  {
+    filename: 'NamedExports.vue',
+    rules: { 'ntnyq/merge-exports': 'error' } satisfies Linter.RulesRecord,
+    code: "<script>export { a } from 'm'\nexport { b } from 'm'\n</script>",
+    output: "<script>export { a, b } from 'm'\n</script>",
+    remaining: [],
+  },
+  {
     filename: 'Component.vue',
     code: '<script lang="ts">const value = 1</script>\n<script setup lang="ts">const error = 1\nrun(error)</script>',
     output:
       '<script lang="ts">const value = 1</script>\n<script setup lang="ts">const error = 1\n\nrun(error)</script>',
-    remaining: [],
+    eslintRemaining: [
+      "Binding 'error' is not allowed in the top-level scope of vue-script-setup.",
+    ],
+    remaining: [
+      "Binding 'error' is not allowed in the top-level scope of vue.",
+    ],
+  },
+  {
+    filename: 'Bindings.vue',
+    rules: {
+      'ntnyq/no-restricted-bindings': [
+        'error',
+        {
+          restrictions: [
+            { names: ['data', 'error'], regions: ['script'] },
+            { names: ['data'], regions: ['vue-script'], message: 'Regular.' },
+            {
+              names: ['error'],
+              regions: ['vue-script-setup'],
+              message: 'Setup.',
+            },
+            { names: ['data'], regions: ['vue-script', 'vue-script-setup'] },
+            {
+              names: ['error'],
+              regions: ['script', 'vue-script', 'vue-script-setup'],
+            },
+          ],
+        },
+      ],
+    } satisfies Linter.RulesRecord,
+    code: '<script>const data = 1</script>\n<script setup>const error = 0</script>',
+    output:
+      '<script>const data = 1</script>\n<script setup>const error = 0</script>',
+    eslintRemaining: [
+      "Binding 'data' is not allowed in the top-level scope of vue-script. Regular.",
+      "Binding 'error' is not allowed in the top-level scope of vue-script-setup. Setup.",
+    ],
+    remaining: [
+      "Binding 'data' is not allowed in the top-level scope of vue.",
+      "Binding 'error' is not allowed in the top-level scope of vue.",
+    ],
   },
 ])(
   'applies the same fixes with the built plugin in $filename',
@@ -202,6 +303,8 @@ it.each([
     code,
     output,
     remaining,
+    eslintRemaining = remaining,
+    linterOptions = {},
     overlap,
     firstPass,
     rules = baseRules,
@@ -212,11 +315,14 @@ it.each([
     const config = {
       files: ['**/*.{ts,tsx,vue}'],
       languageOptions,
+      linterOptions,
       plugins: { ntnyq: plugin },
       rules,
     }
     const eslint = new Linter().verifyAndFix(code, config, { filename })
-    expect(eslint.messages.map(message => message.message)).toEqual(remaining)
+    expect(eslint.messages.map(message => message.message)).toEqual(
+      eslintRemaining,
+    )
     expect(eslint.output).toBe(output)
 
     const directory = mkdtempSync(join(tmpdir(), 'linter-rules-'))
@@ -261,3 +367,55 @@ it.each([
     }
   },
 )
+
+it('keeps the unused directive warning with ESLint --fix-type', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'linter-rules-'))
+  try {
+    const file = join(directory, 'exports.js')
+    const prefix =
+      "// eslint-disable-next-line ntnyq/merge-exports\nexport { a } from 'm'\n"
+    writeFileSync(file, prefix + "export { b } from 'm'\nexport { c } from 'm'")
+    writeFileSync(
+      join(directory, 'eslint.config.mjs'),
+      `import plugin from ${JSON.stringify(entry.href)}
+      export default [{
+        plugins: { ntnyq: plugin },
+        rules: { 'ntnyq/merge-exports': 'error' },
+        linterOptions: { reportUnusedDisableDirectives: 'warn' },
+      }]`,
+    )
+    const eslint = fileURLToPath(
+      new URL('../../node_modules/eslint/bin/eslint.js', import.meta.url),
+    )
+    const result = spawnSync(
+      process.execPath,
+      [
+        eslint,
+        '--fix',
+        '--fix-type',
+        'problem,suggestion,layout',
+        '--format=json',
+        '.',
+      ],
+      { cwd: directory, encoding: 'utf8' },
+    )
+    expect(result.stderr).toBe('')
+    expect(result.status).toBe(0)
+    expect(readFileSync(file, 'utf8')).toBe(prefix + "export { b, c } from 'm'")
+    expect(JSON.parse(result.stdout)).toContainEqual(
+      expect.objectContaining({
+        filePath: expect.stringMatching(/exports\.js$/u),
+        messages: [
+          expect.objectContaining({
+            ruleId: null,
+            line: 1,
+            severity: 1,
+            message: expect.stringContaining('Unused eslint-disable directive'),
+          }),
+        ],
+      }),
+    )
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})

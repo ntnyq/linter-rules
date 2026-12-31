@@ -68,4 +68,4 @@ This combination allows a short inline argument such as `send({ id, name })`, bu
 
 ## Migrating from eslint-plugin-ntnyq {#migration}
 
-Keep the same rule IDs and options for [ported rules](/rules/). When both plugins are in use, assign them distinct names and enable each check once. Keep Vue-specific binding restrictions in [eslint-plugin-ntnyq](https://github.com/ntnyq/eslint-plugin-ntnyq). The shared [no-restricted-bindings](/rules/no-restricted-bindings) rule skips `.vue` files.
+Keep the same rule IDs and options for [ported rules](/rules/). When both plugins are in use, assign them distinct names and enable each check once. With `vue-eslint-parser`, ESLint can apply [no-restricted-bindings](/rules/no-restricted-bindings) separately to `<script>` and `<script setup>`. To check Vue scripts in Oxlint, omit `regions` or include both `"vue-script"` and `"vue-script-setup"` in the same restriction.

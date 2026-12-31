@@ -272,17 +272,77 @@ runRuleTests(RULE_NAME, {
 describe('no-restricted-bindings configuration', () => {
   const linter = new Linter()
 
-  it('skips Vue documents without skipping plain scripts parsed by vue-eslint-parser', () => {
-    const config = {
-      languageOptions: { parser: parserVue },
-      plugins: { ntnyq: plugin },
-      rules: { [`ntnyq/${RULE_NAME}`]: ['error', topLevel] },
-    } satisfies Linter.Config
-    expect(linter.verify('<script>const error = 1</script>', config)).toEqual(
-      [],
+  function verifyVue(code: string, options: Options[0], filename = 'App.vue') {
+    return linter.verify(
+      code,
+      {
+        files: ['**/*.{js,vue}'],
+        languageOptions: { parser: parserVue },
+        plugins: { ntnyq: plugin },
+        rules: { [`ntnyq/${RULE_NAME}`]: ['error', options] },
+      },
+      filename,
     )
-    expect(linter.verify('const error = 1', config, 'index.js')).toMatchObject([
-      { messageId: 'restrictedBinding' },
+  }
+
+  it('reports setup bindings with all three regions enabled', () => {
+    expect(
+      verifyVue('<script setup>const error = 0</script>', {
+        restrictions: [
+          {
+            names: ['error'],
+            regions: ['script', 'vue-script', 'vue-script-setup'],
+          },
+        ],
+      }),
+    ).toMatchObject([
+      {
+        messageId: 'restrictedBinding',
+        message:
+          "Binding 'error' is not allowed in the top-level scope of vue-script-setup.",
+        line: 1,
+        column: 21,
+        endColumn: 26,
+      },
+    ])
+  })
+
+  it('matches each declaration against its own script block', () => {
+    const code =
+      '<script>const error = 0</script>\n<script setup>const data = 1</script>'
+    expect(verifyVue(code, setupOnly)).toEqual([])
+    expect(
+      verifyVue(code, {
+        restrictions: [
+          { names: ['error', 'data'], regions: ['script'] },
+          {
+            names: ['error', 'data'],
+            regions: ['vue-script'],
+            message: 'Regular.',
+          },
+          { names: ['data'], regions: ['vue-script-setup'], message: 'Setup.' },
+        ],
+      }).map(item => item.message),
+    ).toEqual([
+      "Binding 'error' is not allowed in the top-level scope of vue-script. Regular.",
+      "Binding 'data' is not allowed in the top-level scope of vue-script-setup. Setup.",
+    ])
+  })
+
+  it('uses parser services for anonymous Vue documents and plain scripts', () => {
+    expect(
+      verifyVue('<script>const error = 1</script>', topLevel, 'index.js'),
+    ).toMatchObject([
+      {
+        message:
+          "Binding 'error' is not allowed in the top-level scope of vue-script.",
+      },
+    ])
+    expect(verifyVue('const error = 1', topLevel, 'index.js')).toMatchObject([
+      {
+        message:
+          "Binding 'error' is not allowed in the top-level scope of script.",
+      },
     ])
   })
 

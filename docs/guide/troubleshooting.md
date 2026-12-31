@@ -17,7 +17,7 @@ If the package cannot be resolved, [install the plugin](/guide/#install) in the 
 ## The file passes unexpectedly {#no-report}
 
 - Confirm the entry starts with the same name you used for `plugins` or `jsPlugins`. Check ESLint's effective configuration with `pnpm exec eslint --print-config example.js`.
-- [no-restricted-bindings](/rules/no-restricted-bindings) needs a nonempty `restrictions` array. It skips Vue files because Oxlint supplies each script block without its opening tag.
+- [no-restricted-bindings](/rules/no-restricted-bindings) needs a nonempty `restrictions` array. For Vue scripts, use ESLint with `vue-eslint-parser` and check that `regions` includes the relevant block. To check Vue scripts in Oxlint, omit `regions` or include both `"vue-script"` and `"vue-script-setup"` in the same restriction.
 - [padding-line-between-statements](/rules/padding-line-between-statements) needs at least one matching pair of selectors. A later pattern can override an earlier one.
 - For a TypeScript parse error in ESLint, make sure the [parser configuration](/guide/configuration#typescript) matches the extension of the file.
 

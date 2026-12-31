@@ -4,10 +4,26 @@ import type { NodeOfType } from 'oxlint-plugin-kit'
 import { getRuleDocsUrl } from '../utils/index.ts'
 
 /**
- * Script regions accepted for compatibility with the Vue-aware rule.
- * This shared rule checks only `script` in JavaScript and TypeScript files.
+ * Script regions distinguished by the host parser.
  */
 export type Region = 'script' | 'vue-script' | 'vue-script-setup'
+
+/**
+ * Document fields provided by vue-eslint-parser for locating script blocks.
+ */
+type VueDocument = {
+  children: (
+    | { type: 'VText' | 'VExpressionContainer' }
+    | {
+        type: 'VElement'
+        name: string
+        range: [number, number]
+        startTag: {
+          attributes: { directive: boolean; key: { name: unknown } }[]
+        }
+      }
+  )[]
+}
 
 /**
  * Selects bindings declared in a program scope, a nested scope, or both.
@@ -23,8 +39,7 @@ export type Restriction = {
    */
   names: string[]
   /**
-   * Regions where the restriction applies. Omit this field or include
-   * `script` to check ordinary JavaScript and TypeScript files.
+   * Regions where the restriction applies. Omit to check all available regions.
    */
   regions?: Region[]
   /**
@@ -181,21 +196,30 @@ export default defineTypedRule<Options>()({
     },
   },
   create(context) {
-    // Oxlint exposes each Vue script as an isolated program without its tag.
-    // Leave region-specific Vue checks to the Vue-aware ESLint rule.
-    const restrictions = context.options[0].restrictions.filter(
-      item => !item.regions || item.regions.includes('script'),
-    )
+    const { restrictions } = context.options[0]
+    if (!restrictions.length) {
+      return {}
+    }
 
     const { sourceCode } = context
     const getDocumentFragment = sourceCode.parserServices['getDocumentFragment']
-    if (
-      !restrictions.length ||
-      /\.vue$/iu.test(context.filename) ||
-      (typeof getDocumentFragment === 'function' && getDocumentFragment())
-    ) {
-      return {}
-    }
+    const document: VueDocument | null =
+      typeof getDocumentFragment === 'function' ? getDocumentFragment() : null
+
+    // Oxlint provides only the script body, so either Vue region is possible.
+    const fileRegion = /\.vue$/iu.test(context.filename) ? 'vue' : 'script'
+
+    const scripts = document?.children.flatMap(element => {
+      if (element.type !== 'VElement' || element.name !== 'script') {
+        return []
+      }
+
+      const setup = element.startTag.attributes.some(
+        attribute => !attribute.directive && attribute.key.name === 'setup',
+      )
+      const region: Region = setup ? 'vue-script-setup' : 'vue-script'
+      return [{ region, range: element.range }]
+    })
 
     const reportedPositions = new Set<number>()
 
@@ -216,9 +240,25 @@ export default defineTypedRule<Options>()({
         return
       }
 
+      const region = scripts
+        ? scripts.find(
+            ({ range }) =>
+              range[0] <= identifier.range[0] &&
+              identifier.range[1] <= range[1],
+          )?.region
+        : fileRegion
+      if (!region) {
+        return
+      }
+
       const restriction = restrictions.find(
         item =>
           item.names.includes(identifier.name) &&
+          (!item.regions ||
+            (region === 'vue'
+              ? item.regions.includes('vue-script') &&
+                item.regions.includes('vue-script-setup')
+              : item.regions.includes(region))) &&
           (item.scope === 'all' || (item.scope ?? 'top-level') === scope) &&
           (!catchParameter || !item.except?.includes('catch-parameter')),
       )
@@ -235,7 +275,7 @@ export default defineTypedRule<Options>()({
         data: {
           name: identifier.name,
           scope,
-          region: 'script',
+          region,
           message: restriction.message ? ` ${restriction.message}` : '',
         },
       })

@@ -68,4 +68,4 @@ export default [
 
 ## 从 eslint-plugin-ntnyq 迁移 {#migration}
 
-[已迁移的规则](/zh/rules/)沿用原规则 ID 和选项。两个插件并用时，请分别注册不同的名称，每项检查只启用一次。Vue 脚本区域的命名限制继续使用 [eslint-plugin-ntnyq](https://github.com/ntnyq/eslint-plugin-ntnyq) 中的规则。共用的 [no-restricted-bindings](/zh/rules/no-restricted-bindings) 会跳过 `.vue` 文件。
+[已迁移的规则](/zh/rules/)沿用原规则 ID 和选项。两个插件并用时，请分别注册不同的名称，每项检查只启用一次。ESLint 使用 `vue-eslint-parser` 时，[no-restricted-bindings](/zh/rules/no-restricted-bindings) 可区分 `<script>` 和 `<script setup>`。在 Oxlint 中检查 Vue 脚本时，请省略 `regions`，或在同一条限制中同时指定 `"vue-script"` 和 `"vue-script-setup"`。

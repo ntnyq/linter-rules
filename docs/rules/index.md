@@ -27,7 +27,7 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 | [no-non-ascii-logic](./no-non-ascii-logic)                     | Disallow non-ASCII strings in logic and property names.                              | Manual                         |
 | [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                         |
 | [separate-type-exports](./separate-type-exports)               | Require separate `export type` declarations.                                         | Split named exports            |
-| [merge-exports](./merge-exports)                               | Merge named exports from the same module.                                            | Merge and deduplicate          |
+| [merge-exports](./merge-exports)                               | Merge named exports and remove duplicate star exports.                               | Merge and deduplicate          |
 
 ## Comments and layout {#spacing}
 

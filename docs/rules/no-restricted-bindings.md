@@ -16,6 +16,7 @@ Restrict names introduced by JavaScript and TypeScript value declarations, impor
       "restrictions": [
         {
           "names": ["error"],
+          "regions": ["script", "vue-script", "vue-script-setup"],
           "scope": "all",
           "except": ["catch-parameter"],
           "message": "Use a name such as requestError."
@@ -35,10 +36,16 @@ In a dotted TypeScript namespace such as `namespace Api.Client.Errors {}`, `Api`
 | `names`   | Required nonempty array of exact, case-sensitive names.                      |
 | `scope`   | `"top-level"` (default), `"nested"` or `"all"`.                              |
 | `except`  | Use `["catch-parameter"]` to exempt catch bindings, including destructuring. |
-| `regions` | Omit this field or include `"script"` to check JS and TS files.              |
+| `regions` | Select script regions. Omit to check all regions supported by the linter.    |
 | `message` | Optional explanation appended to the diagnostic.                             |
 
-The shared rule skips `.vue` files. Oxlint provides each script block without its opening tag. Existing configurations may include `"vue-script"` and `"vue-script-setup"` for compatibility. Use the original rule in `eslint-plugin-ntnyq` for those regions.
+## Vue script regions {#vue}
+
+`"script"` matches standalone JavaScript and TypeScript files. When ESLint parses `.vue` files with `vue-eslint-parser`, `"vue-script"` matches a regular `<script>` and `"vue-script-setup"` matches `<script setup>`. If both blocks are present, the rule checks each declaration against its containing block.
+
+With the configuration above, ESLint reports `error` in `<script setup>const error = 0</script>`. To check only setup scripts, set `regions` to `["vue-script-setup"]`.
+
+Oxlint supplies each script body without its opening tag, so diagnostics label both blocks as `vue`. Oxlint checks both blocks when a restriction omits `regions` or includes both `"vue-script"` and `"vue-script-setup"`. The configuration above also reports `error` in Oxlint. If a restriction selects only one Vue region, Oxlint skips that restriction in `.vue` files.
 
 ## Manual fix {#fix}
 

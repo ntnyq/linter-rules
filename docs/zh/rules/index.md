@@ -27,7 +27,7 @@ description: 按用途、默认行为和自动修复方式浏览 ESLint 和 Oxli
 | [no-non-ascii-logic](./no-non-ascii-logic)                     | 禁止在逻辑判断和属性名中使用非 ASCII 字符。                      | 手动修改               |
 | [no-bigint-syntax](./no-bigint-syntax)                         | 禁止使用 BigInt 字面量和针对 `bigint` 的 `typeof` 判断。         | 手动修改               |
 | [separate-type-exports](./separate-type-exports)               | 要求使用独立的 `export type` 声明。                              | 拆分具名导出           |
-| [merge-exports](./merge-exports)                               | 合并来自同一模块的具名导出。                                     | 合并并去重             |
+| [merge-exports](./merge-exports)                               | 合并具名导出，删除重复的星号导出。                               | 合并并去重             |
 
 ## 注释与排版 {#spacing}
 

@@ -17,7 +17,7 @@ node --input-type=module -e "import plugin from '@ntnyq/linter-rules'; console.l
 ## 文件没有触发预期的检查 {#no-report}
 
 - 检查规则前缀是否与 `plugins` 或 `jsPlugins` 中的注册名一致。可以用 `pnpm exec eslint --print-config example.js` 查看 ESLint 对该文件实际使用的配置。
-- [no-restricted-bindings](/zh/rules/no-restricted-bindings) 需要非空的 `restrictions` 数组。Oxlint 提供的脚本块缺少起始标签，因此这条规则会跳过 Vue 文件。
+- [no-restricted-bindings](/zh/rules/no-restricted-bindings) 需要非空的 `restrictions` 数组。检查 Vue 脚本时，请在 ESLint 中使用 `vue-eslint-parser`，并确认 `regions` 包含对应的脚本区域。在 Oxlint 中检查 Vue 脚本时，请省略 `regions`，或在同一条限制中同时指定 `"vue-script"` 和 `"vue-script-setup"`。
 - [padding-line-between-statements](/zh/rules/padding-line-between-statements) 需要至少一组匹配的语句选择器。后面的配置可以覆盖前面的配置。
 - 如果 ESLint 无法解析 TypeScript，请检查[解析器配置](/zh/guide/configuration#typescript)是否匹配当前文件的扩展名。
 

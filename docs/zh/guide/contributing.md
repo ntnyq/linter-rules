@@ -35,7 +35,7 @@ pnpm 工作区中的三个项目共用一份锁文件。
 
 从 [eslint-plugin-ntnyq](https://github.com/ntnyq/eslint-plugin-ntnyq) 迁移规则时，保留规则 ID、选项和消息 ID。原插件可以通过 `plugin.rules` 复用已迁移的规则。剩余的候选规则为 `no-duplicate-exports` 和 `no-member-accessibility`。
 
-共用规则 [no-restricted-bindings](/zh/rules/no-restricted-bindings) 会跳过 `.vue` 文件。在 ESLint 和 Oxlint 都能区分 `<script setup>` 与普通 `<script>` 块之前，Vue 脚本块的检查逻辑保留在 `eslint-plugin-ntnyq` 中。
+ESLint 使用 `vue-eslint-parser` 时，[no-restricted-bindings](/zh/rules/no-restricted-bindings) 可区分 `<script>` 和 `<script setup>`。在 Oxlint 中检查 Vue 脚本时，请省略 `regions`，或在同一条限制中同时指定 `"vue-script"` 和 `"vue-script-setup"`。
 
 ## 添加规则 {#new-rule}
 

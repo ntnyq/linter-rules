@@ -16,6 +16,7 @@ description: 按词法作用域限制 JavaScript 和 TypeScript 的绑定名称�
       "restrictions": [
         {
           "names": ["error"],
+          "regions": ["script", "vue-script", "vue-script-setup"],
           "scope": "all",
           "except": ["catch-parameter"],
           "message": "Use a name such as requestError."
@@ -35,10 +36,16 @@ description: 按词法作用域限制 JavaScript 和 TypeScript 的绑定名称�
 | `names`   | 必填的非空数组。按完整名称匹配，区分大小写。                                               |
 | `scope`   | `"top-level"`（默认值）检查顶层作用域，`"nested"` 检查嵌套作用域，`"all"` 检查全部作用域。 |
 | `except`  | 设置为 `["catch-parameter"]` 可跳过 `catch` 参数，包括解构绑定。                           |
-| `regions` | 省略该字段或包含 `"script"` 时检查 JavaScript 和 TypeScript 文件。                         |
+| `regions` | 选择脚本区域。省略时检查当前引擎支持的所有区域。                                           |
 | `message` | 可选的说明文字，附加在报告末尾。                                                           |
 
-Oxlint 单独提供脚本块时会省略起始标签，因此这条规则跳过 `.vue` 文件。为兼容已有配置，`regions` 仍接受 `"vue-script"` 和 `"vue-script-setup"`。检查这两个区域请使用 `eslint-plugin-ntnyq` 中的原规则。
+## Vue 脚本区域 {#vue}
+
+`"script"` 匹配独立的 JavaScript 和 TypeScript 文件。ESLint 使用 `vue-eslint-parser` 解析 `.vue` 文件时，`"vue-script"` 匹配普通 `<script>`，`"vue-script-setup"` 匹配 `<script setup>`。同一文件包含两个脚本块时，规则按声明所在的位置分别匹配。
+
+使用上面的配置时，ESLint 会报告 `<script setup>const error = 0</script>` 中的 `error`。若只检查这个区域，将 `regions` 设为 `["vue-script-setup"]`。
+
+Oxlint 提供的脚本块缺少起始标签，因此插件将两个区域统一标记为 `vue`。省略 `regions` 或在同一条限制中同时包含 `"vue-script"` 和 `"vue-script-setup"` 时，Oxlint 会检查两个脚本块。上面的配置在 Oxlint 中也会报告 `error`。仅指定其中一个 Vue 区域时，Oxlint 会在 `.vue` 文件中跳过该条限制。
 
 ## 手动修改 {#fix}
 

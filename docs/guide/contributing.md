@@ -35,7 +35,7 @@ The three pnpm projects share one lockfile.
 
 Keep the rule ID, options and message IDs when migrating a rule from [eslint-plugin-ntnyq](https://github.com/ntnyq/eslint-plugin-ntnyq). The original plugin can reuse migrated rules through `plugin.rules`. The remaining candidates are `no-duplicate-exports` and `no-member-accessibility`.
 
-The shared [no-restricted-bindings](/rules/no-restricted-bindings) rule skips `.vue` files. Keep Vue script checks in `eslint-plugin-ntnyq` until both linters can distinguish `<script setup>` from a regular `<script>` block.
+With `vue-eslint-parser`, ESLint can apply [no-restricted-bindings](/rules/no-restricted-bindings) separately to `<script>` and `<script setup>`. To check Vue scripts in Oxlint, omit `regions` or include both `"vue-script"` and `"vue-script-setup"` in the same restriction.
 
 ## Add a rule {#new-rule}
 
