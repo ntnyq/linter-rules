@@ -24,6 +24,7 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 | [const-naming](./const-naming)                                 | Enforce naming conventions for top-level literal constants by default.               | Rename bindings and references |
 | [no-restricted-bindings](./no-restricted-bindings)             | Disallow selected names in matching scopes. Supply `restrictions` to start checking. | Manual rename                  |
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations    |
+| [no-non-ascii-logic](./no-non-ascii-logic)                     | Disallow non-ASCII strings in logic and property names.                              | Manual                         |
 | [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                         |
 | [separate-type-exports](./separate-type-exports)               | Require separate `export type` declarations.                                         | Split named exports            |
 | [merge-exports](./merge-exports)                               | Merge named exports from the same module.                                            | Merge and deduplicate          |

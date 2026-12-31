@@ -3,6 +3,7 @@ import indentUnindent from './indent-unindent.ts'
 import mergeExports from './merge-exports.ts'
 import noBigintSyntax from './no-bigint-syntax.ts'
 import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
+import noNonAsciiLogic from './no-non-ascii-logic.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
 import objectCurlyNewline from './object-curly-newline.ts'
 import paddingLineBetweenStatements from './padding-line-between-statements.ts'
@@ -36,6 +37,10 @@ export const rules = {
    * Reports explicit `void` and `Promise<void>` on function implementations.
    */
   'no-explicit-void-return-type': noExplicitVoidReturnType,
+  /**
+   * Disallows non-ASCII strings in logic and property names.
+   */
+  'no-non-ascii-logic': noNonAsciiLogic,
   /**
    * Restricts the names of value bindings by lexical scope.
    */

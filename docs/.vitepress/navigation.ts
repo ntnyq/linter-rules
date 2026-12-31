@@ -20,6 +20,7 @@ export const groups = [
       'const-naming',
       'no-restricted-bindings',
       'no-explicit-void-return-type',
+      'no-non-ascii-logic',
       'no-bigint-syntax',
       'separate-type-exports',
       'merge-exports',
