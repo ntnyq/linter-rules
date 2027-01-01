@@ -23,6 +23,7 @@ description: 按用途、默认行为和自动修复方式浏览 ESLint 和 Oxli
 | -------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------- |
 | [const-naming](./const-naming)                                 | 默认检查以字面量初始化的顶层常量的命名。                         | 重命名绑定及其引用     |
 | [no-restricted-bindings](./no-restricted-bindings)             | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            | 手动重命名             |
+| [no-trivial-type-aliases](./no-trivial-type-aliases)           | 检查最终指向基础类型的类型别名。                                 | 仅报告                 |
 | [no-unnecessary-as-const](./no-unnecessary-as-const)           | 检查嵌套的常量断言和基础类型常量上的 `as const`。                | 仅建议                 |
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | 检查 TypeScript 函数实现中显式标注的 `void` 和 `Promise<void>`。 | 删除符合条件的类型注解 |
 | [no-non-ascii-logic](./no-non-ascii-logic)                     | 禁止在逻辑判断和属性名中使用非 ASCII 字符。                      | 手动修改               |

@@ -85,6 +85,7 @@ export default [
 | [no-non-ascii-logic](https://linter-rules.ntnyq.dev/zh/rules/no-non-ascii-logic)                             | 禁止在逻辑判断和属性名中使用非 ASCII 字符。                      |
 | [no-readonly](https://linter-rules.ntnyq.dev/zh/rules/no-readonly)                                           | 限制指定成员和类型中的 `readonly`。                              |
 | [no-restricted-bindings](https://linter-rules.ntnyq.dev/zh/rules/no-restricted-bindings)                     | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            |
+| [no-trivial-type-aliases](https://linter-rules.ntnyq.dev/zh/rules/no-trivial-type-aliases)                   | 检查最终指向基础类型的类型别名。                                 |
 | [no-unnecessary-as-const](https://linter-rules.ntnyq.dev/zh/rules/no-unnecessary-as-const)                   | 检查嵌套的常量断言和基础类型常量上的 `as const`。                |
 | [object-curly-newline](https://linter-rules.ntnyq.dev/zh/rules/object-curly-newline)                         | 要求花括号两侧的换行保持一致，也可按语法节点指定条件。           |
 | [padding-line-between-statements](https://linter-rules.ntnyq.dev/zh/rules/padding-line-between-statements)   | 按相邻语句的类型控制空行。需要配置至少一组匹配条件。             |

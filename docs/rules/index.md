@@ -23,6 +23,7 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------ |
 | [const-naming](./const-naming)                                 | Enforce naming conventions for top-level literal constants by default.               | Rename bindings and references |
 | [no-restricted-bindings](./no-restricted-bindings)             | Disallow selected names in matching scopes. Supply `restrictions` to start checking. | Manual rename                  |
+| [no-trivial-type-aliases](./no-trivial-type-aliases)           | Report aliases that resolve to primitive types.                                      | Report only                    |
 | [no-unnecessary-as-const](./no-unnecessary-as-const)           | Check nested and primitive `as const` assertions.                                    | Suggestions only               |
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations    |
 | [no-non-ascii-logic](./no-non-ascii-logic)                     | Disallow non-ASCII strings in logic and property names.                              | Manual                         |

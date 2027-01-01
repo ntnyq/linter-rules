@@ -6,6 +6,7 @@ import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
 import noNonAsciiLogic from './no-non-ascii-logic.ts'
 import noReadonly from './no-readonly.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
+import noTrivialTypeAliases from './no-trivial-type-aliases.ts'
 import noUnnecessaryAsConst from './no-unnecessary-as-const.ts'
 import objectCurlyNewline from './object-curly-newline.ts'
 import paddingLineBetweenStatements from './padding-line-between-statements.ts'
@@ -52,6 +53,10 @@ export const rules = {
    * Restricts the names of value bindings by lexical scope.
    */
   'no-restricted-bindings': noRestrictedBindings,
+  /**
+   * Reports type aliases that resolve to primitive types.
+   */
+  'no-trivial-type-aliases': noTrivialTypeAliases,
   /**
    * Reports nested and primitive const assertions.
    */
