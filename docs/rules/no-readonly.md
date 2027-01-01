@@ -34,6 +34,8 @@ By default, this rule reports `readonly` on interface and object type properties
 
 Each suggestion removes one modifier. Removing `readonly` allows writes and can change which arguments a function accepts. For example, with `arrays: true` and `ignoreParameters: false`, changing a parameter from `readonly User[]` to `User[]` excludes callers that pass a readonly array. Review callers before applying the suggestion. The rule skips edits on lines protected by TypeScript error directives and never changes code with `--fix`.
 
+The rule also skips suggestions when a computed key could become part of the preceding class field initializer.
+
 ## :mag: Implementation {#implementation}
 
 - [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-readonly.ts)

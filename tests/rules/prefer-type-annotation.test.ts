@@ -36,6 +36,7 @@ runRuleTests('prefer-type-annotation', {
       'export const x = {} satisfies X',
       'const x = {} satisfies X; export { x as y }',
       'const x = {} satisfies X; export default x',
+      'const x = {} satisfies X; export = x',
       'const x = {} satisfies X; type T = keyof typeof x',
       'type T = typeof x.a; const x = { a: 1 } satisfies X',
       'const x = {} satisfies X; function f() { type T = typeof x }',
@@ -50,6 +51,7 @@ runRuleTests('prefer-type-annotation', {
     },
   ],
   invalid: [
+    invalid('const x = {} satisfies X;\n(run)()', 'const x: X = {};\n(run)()'),
     invalid('const x = {} satisfies X', 'const x: X = {}'),
     invalid('let x = [1] satisfies number[]', 'let x: number[] = [1]'),
     invalid('const x = (({}) satisfies (A | B))', 'const x: (A | B) = (({}))'),
@@ -81,11 +83,12 @@ runRuleTests('prefer-type-annotation', {
     ),
     ...[
       'const x = {} /* keep */ satisfies X',
+      'const x = {} satisfies X\n(run)()',
       'const x = {} satisfies /* keep */ X',
       '// @ts-expect-error\nconst x = {} satisfies X',
     ].map(code => ({
       code,
-      errors: [{ messageId: 'preferTypeAnnotation' }],
+      errors: [{ messageId: 'preferTypeAnnotation', suggestions: [] }],
       output: null,
     })),
   ],

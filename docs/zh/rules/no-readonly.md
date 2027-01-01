@@ -34,6 +34,8 @@ description: 限制 TypeScript 成员、数组和元组中的 readonly 修饰符
 
 每条建议删除一个修饰符。移除 `readonly` 会允许写入，也可能改变函数接受的参数类型。例如，同时设置 `arrays: true` 和 `ignoreParameters: false` 后，如果将形参类型从 `readonly User[]` 改为 `User[]`，调用方就无法再传入只读数组。请在应用建议前检查调用方。如果 TypeScript 错误指令保护了修饰符所在的行，规则只报告问题。`--fix` 不会应用这些建议。
 
+如果删除修饰符可能让计算属性名成为前一个类字段初始化表达式的一部分，规则只报告问题。
+
 ## :mag: 实现 {#implementation}
 
 - [规则源码](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-readonly.ts)

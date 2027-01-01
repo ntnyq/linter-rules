@@ -120,17 +120,26 @@ export default defineTypedRuleFromSchema({
       while (sourceCode.text[end] === ' ' || sourceCode.text[end] === '\t') {
         end++
       }
+      // An unguarded [key] can become an index on the preceding field.
+      const previous = sourceCode.getTokenBefore(token)
+      const mayJoinField =
+        node.parent.type === 'ClassBody' &&
+        token.range[0] === node.range[0] &&
+        sourceCode.getTokenAfter(token)?.value === '[' &&
+        previous != null &&
+        !['{', ';'].includes(previous.value)
       context.report({
         loc: token.loc,
         messageId: 'unexpectedReadonly',
-        suggest: hasDirective(token.loc.start.line, token.loc.end.line)
-          ? undefined
-          : [
-              {
-                messageId: 'removeReadonly',
-                fix: fixer => fixer.removeRange([token.range[0], end]),
-              },
-            ],
+        suggest:
+          mayJoinField || hasDirective(token.loc.start.line, token.loc.end.line)
+            ? undefined
+            : [
+                {
+                  messageId: 'removeReadonly',
+                  fix: fixer => fixer.removeRange([token.range[0], end]),
+                },
+              ],
       })
     }
 

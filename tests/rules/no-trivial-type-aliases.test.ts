@@ -32,6 +32,11 @@ runRuleTests('no-trivial-type-aliases', {
     },
   ],
   invalid: [
+    {
+      code: 'export type A = string; function f(A: number){type B = A}',
+      errors: [error('B', 'string', 52, true)],
+      output: null,
+    },
     ...[
       'string',
       'number',

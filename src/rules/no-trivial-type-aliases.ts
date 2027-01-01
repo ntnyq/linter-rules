@@ -1,5 +1,5 @@
 import type { ESTree } from '@oxlint/plugins'
-import { defineTypedRuleFromSchema, findVariable } from 'oxlint-plugin-kit'
+import { defineTypedRuleFromSchema, findReference } from 'oxlint-plugin-kit'
 import { getRuleDocsUrl, isExported } from '../utils/index.ts'
 
 /**
@@ -105,10 +105,8 @@ export default defineTypedRuleFromSchema({
         ) {
           break
         }
-        const variable = findVariable(
-          sourceCode.getScope(type),
-          type.typeName.name,
-        )
+        // A value-only binding can share the name of an outer type.
+        const variable = findReference(sourceCode, type.typeName)?.resolved
         const next = variable?.defs.find(
           def => def.node.type === 'TSTypeAliasDeclaration',
         )?.node

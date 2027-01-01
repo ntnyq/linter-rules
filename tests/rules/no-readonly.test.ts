@@ -53,6 +53,12 @@ runRuleTests('no-readonly', {
     ].map(code => ({ code, options: [{ arrays: true, tuples: true }] })),
   ],
   invalid: [
+    {
+      code: 'class X { x = foo\nreadonly [key] = 1 }',
+      options: [{ classProperties: true }],
+      errors: [{ messageId: 'unexpectedReadonly', suggestions: [] }],
+      output: null,
+    },
     invalid('interface X { readonly x?: number }'),
     invalid('type X = { readonly /* keep */ readonly: string }'),
     invalid('interface X { readonly [key: string]: X }'),
@@ -73,6 +79,9 @@ runRuleTests('no-readonly', {
       ],
       output: null,
     },
+    invalid('class X { x = foo; readonly [key] = 1 }', {
+      classProperties: true,
+    }),
     invalid('class X { private readonly x = 0 }', { classProperties: true }),
     invalid('abstract class X { abstract readonly x: string }', {
       classProperties: true,
@@ -91,7 +100,7 @@ runRuleTests('no-readonly', {
     {
       code: '// @ts-expect-error\ntype X = readonly X[]',
       options: [{ arrays: true }],
-      errors: [{ messageId: 'unexpectedReadonly' }],
+      errors: [{ messageId: 'unexpectedReadonly', suggestions: [] }],
       output: null,
     },
   ],

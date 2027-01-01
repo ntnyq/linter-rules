@@ -51,6 +51,13 @@ runRuleTests('no-unnecessary-as-const', {
     ].map(code => ({ code, options: [primitive] })),
   ],
   invalid: [
+    invalid('const x = 1 as const;\n(run)()', primitive),
+    {
+      code: 'const x = 1 as const\n(run)()',
+      options: [primitive],
+      errors: [{ messageId: 'unnecessaryConstAssertion', suggestions: [] }],
+      output: null,
+    },
     ...['1', 'true', '"hi"', '-1', '-2n', '`hello`'].map(value =>
       invalid('const x = ' + value + ' as const', primitive),
     ),
@@ -65,12 +72,12 @@ runRuleTests('no-unnecessary-as-const', {
     }),
     {
       code: 'const a = [1 as /* keep */ const] as const',
-      errors: [{ messageId: 'nestedConstAssertion' }],
+      errors: [{ messageId: 'nestedConstAssertion', suggestions: [] }],
       output: null,
     },
     {
       code: '// @ts-ignore\nconst a = [1 as const] as const',
-      errors: [{ messageId: 'nestedConstAssertion' }],
+      errors: [{ messageId: 'nestedConstAssertion', suggestions: [] }],
       output: null,
     },
   ],

@@ -1,6 +1,11 @@
 import type { ESTree } from '@oxlint/plugins'
 import { defineTypedRuleFromSchema } from 'oxlint-plugin-kit'
-import { createDirectiveGuard, getRuleDocsUrl } from '../utils/index.ts'
+import {
+  createDirectiveGuard,
+  getRuleDocsUrl,
+  isExported,
+  mayJoinStatements,
+} from '../utils/index.ts'
 
 /**
  * Resolves the written name independently of whitespace and type arguments.
@@ -80,8 +85,7 @@ export default defineTypedRuleFromSchema({
           id.type !== 'Identifier' ||
           id.typeAnnotation ||
           init?.type !== 'TSSatisfiesExpression' ||
-          (options.allowExported &&
-            parent.parent.type === 'ExportNamedDeclaration')
+          (options.allowExported && isExported(sourceCode, node))
         ) {
           return
         }
@@ -111,17 +115,13 @@ export default defineTypedRuleFromSchema({
         // Follow resolved references so shadowed names cannot exempt this binding.
         const [variable] = sourceCode.getDeclaredVariables(node)
         if (
+          options.allowTypeQuery &&
           variable?.references.some(({ identifier }) => {
             let owner = identifier.parent
             while (owner.type === 'TSQualifiedName') {
               owner = owner.parent
             }
-            return (
-              (options.allowTypeQuery && owner.type === 'TSTypeQuery') ||
-              (options.allowExported &&
-                (owner.type === 'ExportSpecifier' ||
-                  owner.type === 'ExportDefaultDeclaration'))
-            )
+            return owner.type === 'TSTypeQuery'
           })
         ) {
           return
@@ -137,6 +137,7 @@ export default defineTypedRuleFromSchema({
         // Preserve closing parentheses around the value and the full type text.
         const previous = sourceCode.getTokenBefore(keyword)!
         const canSuggest =
+          !mayJoinStatements(sourceCode, init) &&
           !hasDirective(id.loc.start.line, init.loc.end.line) &&
           !sourceCode
             .getCommentsInside(init)

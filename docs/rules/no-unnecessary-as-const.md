@@ -31,6 +31,8 @@ An outer `as const` preserves literal types in object property values and array 
 
 Each suggestion removes one assertion. With `const n = 1 as const`, removing the assertion changes the inferred type of `let x = n` from `1` to `number`. Review uses before applying suggestions. The rule skips suggestions for protected TypeScript directive lines and comments between keywords. `--fix` leaves the code unchanged.
 
+The rule also skips suggestions when the next statement could become part of the initializer.
+
 ## :mag: Implementation {#implementation}
 
 - [Rule source](https://github.com/ntnyq/linter-rules/blob/main/src/rules/no-unnecessary-as-const.ts)

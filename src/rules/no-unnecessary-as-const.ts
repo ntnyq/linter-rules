@@ -4,6 +4,7 @@ import {
   createDirectiveGuard,
   getRuleDocsUrl,
   isExported,
+  mayJoinStatements,
 } from '../utils/index.ts'
 
 /**
@@ -176,6 +177,7 @@ export default defineTypedRuleFromSchema({
         }
         // Preserve comments between the two keywords and protected lines.
         const protectedRange =
+          (primitive && mayJoinStatements(sourceCode, node)) ||
           hasDirective(keyword.loc.start.line, node.loc.end.line) ||
           sourceCode.getCommentsBefore(node.typeAnnotation).length > 0
         context.report({

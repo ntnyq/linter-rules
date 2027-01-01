@@ -1,4 +1,4 @@
-import type { Comment, SourceCode } from '@oxlint/plugins'
+import type { Comment, ESTree, SourceCode } from '@oxlint/plugins'
 import { RE_LINE_TERMINATOR } from '../constants/index.ts'
 import type { TokenOrComment } from '../types/index.ts'
 
@@ -115,4 +115,25 @@ export function createDirectiveGuard(sourceCode: SourceCode) {
     }
     return false
   }
+}
+
+/**
+ * Checks whether removing a trailing type could join two statements.
+ *
+ * @param sourceCode - Source file containing the initializer
+ * @param node - Expression whose type suffix would be removed
+ * @returns Whether the next statement can continue the exposed expression
+ */
+export function mayJoinStatements(
+  sourceCode: SourceCode,
+  node: ESTree.TSAsExpression | ESTree.TSSatisfiesExpression,
+) {
+  const next = sourceCode.getTokenAfter(node)
+  return (
+    next != null &&
+    next.loc.start.line > node.loc.end.line &&
+    ['(', '[', '`', '/', '+', '-', '<'].includes(
+      sourceCode.text[next.range[0]]!,
+    )
+  )
 }
