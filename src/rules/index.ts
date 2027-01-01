@@ -6,6 +6,7 @@ import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
 import noNonAsciiLogic from './no-non-ascii-logic.ts'
 import noReadonly from './no-readonly.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
+import noUnnecessaryAsConst from './no-unnecessary-as-const.ts'
 import objectCurlyNewline from './object-curly-newline.ts'
 import paddingLineBetweenStatements from './padding-line-between-statements.ts'
 import preferNewlineAfterFileHeader from './prefer-newline-after-file-header.ts'
@@ -51,6 +52,10 @@ export const rules = {
    * Restricts the names of value bindings by lexical scope.
    */
   'no-restricted-bindings': noRestrictedBindings,
+  /**
+   * Reports nested and primitive const assertions.
+   */
+  'no-unnecessary-as-const': noUnnecessaryAsConst,
   /**
    * Controls line breaks inside braces, including named imports and exports.
    */

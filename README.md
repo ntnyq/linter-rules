@@ -86,6 +86,7 @@ export default [
 | [no-non-ascii-logic](https://linter-rules.ntnyq.dev/rules/no-non-ascii-logic)                             | Disallow non-ASCII strings in logic and property names.       |
 | [no-readonly](https://linter-rules.ntnyq.dev/rules/no-readonly)                                           | Disallow `readonly` on selected members and types.            |
 | [no-restricted-bindings](https://linter-rules.ntnyq.dev/rules/no-restricted-bindings)                     | Restrict binding names in JavaScript and TypeScript scopes.   |
+| [no-unnecessary-as-const](https://linter-rules.ntnyq.dev/rules/no-unnecessary-as-const)                   | Check nested and primitive `as const` assertions.             |
 | [object-curly-newline](https://linter-rules.ntnyq.dev/rules/object-curly-newline)                         | Control line breaks inside braces.                            |
 | [padding-line-between-statements](https://linter-rules.ntnyq.dev/rules/padding-line-between-statements)   | Require or disallow blank lines between statements.           |
 | [prefer-newline-after-file-header](https://linter-rules.ntnyq.dev/rules/prefer-newline-after-file-header) | Separate file headers from the first statement.               |

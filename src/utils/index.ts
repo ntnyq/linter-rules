@@ -5,3 +5,4 @@ export {
   getLineBreaksBetween,
   getLineEnding,
 } from './source-lines.ts'
+export { isExported } from './exports.ts'

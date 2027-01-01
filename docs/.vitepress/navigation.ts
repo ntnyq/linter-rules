@@ -22,6 +22,7 @@ export const groups = [
       'no-explicit-void-return-type',
       'no-non-ascii-logic',
       'no-readonly',
+      'no-unnecessary-as-const',
       'prefer-type-annotation',
       'no-bigint-syntax',
       'separate-type-exports',
