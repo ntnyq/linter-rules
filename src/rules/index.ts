@@ -9,6 +9,7 @@ import objectCurlyNewline from './object-curly-newline.ts'
 import paddingLineBetweenStatements from './padding-line-between-statements.ts'
 import preferNewlineAfterFileHeader from './prefer-newline-after-file-header.ts'
 import preferObjectMethodSyntax from './prefer-object-method-syntax.ts'
+import preferTypeAnnotation from './prefer-type-annotation.ts'
 import requireTopLevelJsdoc from './require-top-level-jsdoc.ts'
 import returnObjectMultiline from './return-object-multiline.ts'
 import separateTypeExports from './separate-type-exports.ts'
@@ -61,6 +62,10 @@ export const rules = {
    * Prefers method syntax for inline functions in object literals.
    */
   'prefer-object-method-syntax': preferObjectMethodSyntax,
+  /**
+   * Prefers type annotations on object and array declarations.
+   */
+  'prefer-type-annotation': preferTypeAnnotation,
   /**
    * Requires multiline JSDoc on top-level declarations.
    */

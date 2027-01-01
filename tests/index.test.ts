@@ -15,6 +15,7 @@ it('exposes the same plugin through the default and named exports', () => {
     'padding-line-between-statements',
     'prefer-newline-after-file-header',
     'prefer-object-method-syntax',
+    'prefer-type-annotation',
     'require-top-level-jsdoc',
     'return-object-multiline',
     'separate-type-exports',

@@ -89,6 +89,7 @@ export default [
 | [padding-line-between-statements](https://linter-rules.ntnyq.dev/rules/padding-line-between-statements)   | Require or disallow blank lines between statements.           |
 | [prefer-newline-after-file-header](https://linter-rules.ntnyq.dev/rules/prefer-newline-after-file-header) | Separate file headers from the first statement.               |
 | [prefer-object-method-syntax](https://linter-rules.ntnyq.dev/rules/prefer-object-method-syntax)           | Prefer method syntax for inline functions in object literals. |
+| [prefer-type-annotation](https://linter-rules.ntnyq.dev/rules/prefer-type-annotation)                     | Prefer type annotations over `satisfies` on variables.        |
 | [require-top-level-jsdoc](https://linter-rules.ntnyq.dev/rules/require-top-level-jsdoc)                   | Require multiline JSDoc on top-level declarations.            |
 | [return-object-multiline](https://linter-rules.ntnyq.dev/rules/return-object-multiline)                   | Split directly returned objects across lines.                 |
 | [separate-type-exports](https://linter-rules.ntnyq.dev/rules/separate-type-exports)                       | Require separate `export type` declarations.                  |

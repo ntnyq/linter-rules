@@ -88,6 +88,7 @@ export default [
 | [padding-line-between-statements](https://linter-rules.ntnyq.dev/zh/rules/padding-line-between-statements)   | 按相邻语句的类型控制空行。需要配置至少一组匹配条件。             |
 | [prefer-newline-after-file-header](https://linter-rules.ntnyq.dev/zh/rules/prefer-newline-after-file-header) | 在含指定标签的文件头和首条语句之间保留空行。                     |
 | [prefer-object-method-syntax](https://linter-rules.ntnyq.dev/zh/rules/prefer-object-method-syntax)           | 要求在对象字面量中使用方法简写。                                 |
+| [prefer-type-annotation](https://linter-rules.ntnyq.dev/zh/rules/prefer-type-annotation)                     | 变量声明优先使用类型注解替代 `satisfies`。                       |
 | [require-top-level-jsdoc](https://linter-rules.ntnyq.dev/zh/rules/require-top-level-jsdoc)                   | 要求导出和未导出的顶层声明使用多行 JSDoc。                       |
 | [return-object-multiline](https://linter-rules.ntnyq.dev/zh/rules/return-object-multiline)                   | 要求直接返回的对象中每个属性独占一行。                           |
 
