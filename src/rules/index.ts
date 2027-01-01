@@ -4,6 +4,7 @@ import mergeExports from './merge-exports.ts'
 import noBigintSyntax from './no-bigint-syntax.ts'
 import noExplicitVoidReturnType from './no-explicit-void-return-type.ts'
 import noNonAsciiLogic from './no-non-ascii-logic.ts'
+import noReadonly from './no-readonly.ts'
 import noRestrictedBindings from './no-restricted-bindings.ts'
 import objectCurlyNewline from './object-curly-newline.ts'
 import paddingLineBetweenStatements from './padding-line-between-statements.ts'
@@ -42,6 +43,10 @@ export const rules = {
    * Disallows non-ASCII strings in logic and property names.
    */
   'no-non-ascii-logic': noNonAsciiLogic,
+  /**
+   * Disallows readonly modifiers in selected TypeScript types and members.
+   */
+  'no-readonly': noReadonly,
   /**
    * Restricts the names of value bindings by lexical scope.
    */

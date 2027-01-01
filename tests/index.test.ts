@@ -10,6 +10,7 @@ it('exposes the same plugin through the default and named exports', () => {
     'no-bigint-syntax',
     'no-explicit-void-return-type',
     'no-non-ascii-logic',
+    'no-readonly',
     'no-restricted-bindings',
     'object-curly-newline',
     'padding-line-between-statements',

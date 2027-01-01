@@ -83,6 +83,7 @@ export default [
 | [no-bigint-syntax](https://linter-rules.ntnyq.dev/zh/rules/no-bigint-syntax)                                 | 禁止使用 BigInt 字面量和针对 `bigint` 的 `typeof` 判断。         |
 | [no-explicit-void-return-type](https://linter-rules.ntnyq.dev/zh/rules/no-explicit-void-return-type)         | 检查 TypeScript 函数实现中显式标注的 `void` 和 `Promise<void>`。 |
 | [no-non-ascii-logic](https://linter-rules.ntnyq.dev/zh/rules/no-non-ascii-logic)                             | 禁止在逻辑判断和属性名中使用非 ASCII 字符。                      |
+| [no-readonly](https://linter-rules.ntnyq.dev/zh/rules/no-readonly)                                           | 限制指定成员和类型中的 `readonly`。                              |
 | [no-restricted-bindings](https://linter-rules.ntnyq.dev/zh/rules/no-restricted-bindings)                     | 限制指定作用域中的绑定名称。需要配置 `restrictions`。            |
 | [object-curly-newline](https://linter-rules.ntnyq.dev/zh/rules/object-curly-newline)                         | 要求花括号两侧的换行保持一致，也可按语法节点指定条件。           |
 | [padding-line-between-statements](https://linter-rules.ntnyq.dev/zh/rules/padding-line-between-statements)   | 按相邻语句的类型控制空行。需要配置至少一组匹配条件。             |

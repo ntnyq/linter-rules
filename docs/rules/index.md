@@ -25,6 +25,7 @@ See [Object layout](/guide/configuration#objects) for compatible settings.
 | [no-restricted-bindings](./no-restricted-bindings)             | Disallow selected names in matching scopes. Supply `restrictions` to start checking. | Manual rename                  |
 | [no-explicit-void-return-type](./no-explicit-void-return-type) | Check explicit `void` and `Promise<void>` on TypeScript implementations.             | Remove eligible annotations    |
 | [no-non-ascii-logic](./no-non-ascii-logic)                     | Disallow non-ASCII strings in logic and property names.                              | Manual                         |
+| [no-readonly](./no-readonly)                                   | Disallow `readonly` on selected members and types.                                   | Suggestions only               |
 | [prefer-type-annotation](./prefer-type-annotation)             | Prefer type annotations over `satisfies` on variables.                               | Suggestions only               |
 | [no-bigint-syntax](./no-bigint-syntax)                         | Disallow BigInt literals and `typeof` checks for bigint.                             | Manual                         |
 | [separate-type-exports](./separate-type-exports)               | Require separate `export type` declarations.                                         | Split named exports            |
