@@ -28,6 +28,56 @@ runRuleTests('merge-exports', {
   ],
   invalid: [
     {
+      code: $`
+        declare module 'a' {
+          export { A } from 'm'
+          export { C } from 'm'
+        }
+        declare module 'b' {
+          export { B } from 'm'
+          export { D } from 'm'
+        }
+      `,
+      errors: [
+        { messageId: 'merge', line: 3, column: 3 },
+        { messageId: 'merge', line: 7, column: 3 },
+      ],
+      output: $`
+        declare module 'a' {
+          export { A, C } from 'm'
+        }
+        declare module 'b' {
+          export { B, D } from 'm'
+        }
+      `,
+    },
+    {
+      code: $`
+        declare module 'a' {
+          export * from 'm'
+          export * from 'm'
+        }
+        declare module 'b' {
+          export * from 'm'
+          export * from 'm'
+        }
+      `,
+      errors: [
+        { messageId: 'duplicateStar', line: 2, column: 3 },
+        { messageId: 'duplicateStar', line: 3, column: 3 },
+        { messageId: 'duplicateStar', line: 6, column: 3 },
+        { messageId: 'duplicateStar', line: 7, column: 3 },
+      ],
+      output: $`
+        declare module 'a' {
+          export * from 'm'
+        }
+        declare module 'b' {
+          export * from 'm'
+        }
+      `,
+    },
+    {
       code: "export * as ns from 'a'\nexport * from 'a'\nexport * as ns from 'a'\nexport * as other from 'a'",
       errors: [
         { messageId: 'duplicateStar', line: 1, column: 1 },
